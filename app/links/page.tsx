@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCatalog } from "@/lib/catalog";
+import { getVendedores } from "@/lib/vendedores";
 import LinksExplorer from "./links-explorer";
 
 // A página é estática e se renova a cada 10 minutos (ISR); quem acessa nunca espera a Guru.
@@ -13,11 +14,13 @@ export default async function Page() {
   let items: Awaited<ReturnType<typeof getCatalog>>["items"] = [];
   let lastChangeAt = 0;
   let falhou = false;
+  const vendedoresP = getVendedores(); // nunca falha: sem o Jarvis, usa a lista de reserva
   try {
     ({ items, lastChangeAt } = await getCatalog());
   } catch {
     falhou = true;
   }
+  const vendedores = await vendedoresP;
 
   return (
     <main className="mx-auto w-full max-w-[1240px] px-4 pb-4 pt-8 sm:pb-12 sm:px-6">
@@ -46,7 +49,7 @@ export default async function Page() {
         </p>
       )}
 
-      <LinksExplorer items={items} lastChangeAt={lastChangeAt} />
+      <LinksExplorer items={items} lastChangeAt={lastChangeAt} vendedores={vendedores} />
     </main>
   );
 }

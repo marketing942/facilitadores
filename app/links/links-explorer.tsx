@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, ExternalLink, RefreshCw, Star } from "lucide-react";
+import { Check, Copy, ExternalLink, RefreshCw, Star, UserRound } from "lucide-react";
 import type { CatalogItem } from "@/lib/catalog";
+import { linkComEtiqueta } from "@/lib/etiqueta";
+import type { Vendedor } from "@/lib/vendedores";
 import { copyText, Highlight, normalize } from "@/components/explorer-kit";
 import { FilterAction, FilterPanel, FilterSearch, FilterSelect } from "@/components/filter-panel";
 import { refreshCatalog } from "./actions";
@@ -50,15 +52,62 @@ function subscribeFavorites(notify: () => void) {
   return () => favoritesListeners.delete(notify);
 }
 
+/*
+ * Quem está vendendo nesta aba. Fica no sessionStorage de propósito: vale até
+ * fechar a aba, e toda aba nova (outro PC, celular, janela anônima) pergunta de
+ * novo — um clique, sem senha. A etiqueta vai no link copiado como ?src=, e é
+ * por ela que o Jarvis lança a venda no Conta Azul com o vendedor certo.
+ * "nenhum" = quem não vende (marketing, suporte): copia o link sem etiqueta.
+ */
+const SELLER_KEY = "links-cppem:vendedor";
+const SELLER_NONE = "nenhum";
+const SELLER_SERVER = "carregando"; // no servidor ainda não se sabe: não mostra o card
+let sellerCache: string | null | undefined;
+const sellerListeners = new Set<() => void>();
+
+function getSeller(): string | null {
+  if (sellerCache !== undefined) return sellerCache;
+  try {
+    sellerCache = window.sessionStorage.getItem(SELLER_KEY);
+  } catch {
+    sellerCache = null;
+  }
+  return sellerCache;
+}
+
+function saveSeller(next: string | null) {
+  sellerCache = next;
+  try {
+    if (next) window.sessionStorage.setItem(SELLER_KEY, next);
+    else window.sessionStorage.removeItem(SELLER_KEY);
+  } catch {
+    // sem sessionStorage a escolha vale até recarregar a página
+  }
+  sellerListeners.forEach((notify) => notify());
+}
+
+function subscribeSeller(notify: () => void) {
+  sellerListeners.add(notify);
+  return () => sellerListeners.delete(notify);
+}
+
 export default function LinksExplorer({
   items,
   lastChangeAt,
+  vendedores,
 }: {
   items: CatalogItem[];
   lastChangeAt: number;
+  vendedores: Vendedor[];
 }) {
   const [query, setQuery] = useState("");
-  const [brand, setBrand] = useState<string | null>(null);
+  const storedSeller = useSyncExternalStore(subscribeSeller, getSeller, () => SELLER_SERVER);
+  // Etiqueta guardada que saiu da lista (vendedor desativado) conta como "não escolheu".
+  const seller = vendedores.find((v) => v.etiqueta === storedSeller) ?? null;
+  const askSeller = storedSeller !== SELLER_SERVER && storedSeller !== SELLER_NONE && !seller;
+  // undefined = ainda não mexeu no filtro: abre na empresa de quem está vendendo.
+  const [brandChoice, setBrand] = useState<string | null | undefined>(undefined);
+  const brand = brandChoice === undefined ? (seller?.brand ?? null) : brandChoice;
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const favorites = useSyncExternalStore(subscribeFavorites, getFavorites, () => NO_FAVORITES);
   const [selected, setSelected] = useState(0);
@@ -110,10 +159,20 @@ export default function LinksExplorer({
   const searching = terms.length > 0 || onlyFavorites;
   const ordered = searching ? visible : [...starred, ...visible.filter((item) => !starred.includes(item))];
 
+  const urlOf = (item: CatalogItem) => linkComEtiqueta(item.url, seller?.etiqueta ?? null);
+
+  function chooseSeller(etiqueta: string) {
+    saveSeller(etiqueta);
+    setBrand(undefined);
+    setSelected(0);
+    searchRef.current?.focus();
+  }
+
   function copy(item: CatalogItem) {
-    copyText(item.url, () => {
+    if (askSeller) return; // o card está na frente: primeiro diz quem é
+    copyText(urlOf(item), () => {
       setCopied(item.id);
-      setToast(`✓ Link copiado: ${item.name}`);
+      setToast(seller ? `✓ Link de ${seller.nome.split(" ")[0]} copiado: ${item.name}` : `✓ Link copiado: ${item.name}`);
       setTimeout(() => setCopied((current) => (current === item.id ? null : current)), 1600);
     });
   }
@@ -154,6 +213,31 @@ export default function LinksExplorer({
 
   return (
     <>
+      {askSeller && (
+        <SellerPicker vendedores={vendedores} onChoose={chooseSeller} onSkip={() => chooseSeller(SELLER_NONE)} />
+      )}
+
+      {storedSeller !== SELLER_SERVER && !askSeller && (
+        <div className="mb-4 mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <UserRound className="h-4 w-4 text-gold-light" aria-hidden />
+          {seller ? (
+            <span>
+              Vendendo como <strong className="text-gold-pale">{seller.nome}</strong>
+              <span className="text-muted"> · os links copiados levam a sua etiqueta</span>
+            </span>
+          ) : (
+            <span className="text-soft">Copiando links sem etiqueta de vendedor</span>
+          )}
+          <button
+            type="button"
+            onClick={() => saveSeller(null)}
+            className="text-gold-light underline-offset-4 transition hover:underline"
+          >
+            Trocar
+          </button>
+        </div>
+      )}
+
       <FilterPanel
         activeCount={Number(Boolean(brand)) + Number(onlyFavorites)}
         search={
@@ -285,7 +369,7 @@ export default function LinksExplorer({
                     {!item.name.toUpperCase().includes(item.product.toUpperCase()) && (
                       <p className="hidden truncate text-xs text-muted/80 md:block">{item.product}</p>
                     )}
-                    <p className="hidden truncate text-xs text-muted md:block">{item.url.replace("https://", "")}</p>
+                    <p className="hidden truncate text-xs text-muted md:block">{urlOf(item).replace("https://", "")}</p>
                     {item.plan && (
                       <p className="text-xs text-gold-light">
                         Assinatura · cobrança por {item.plan.every}
@@ -342,7 +426,7 @@ export default function LinksExplorer({
                   <span className="max-md:sr-only">{copied === item.id ? "Copiado" : "Copiar"}</span>
                 </button>
                 <a
-                  href={item.url}
+                  href={urlOf(item)}
                   target="_blank"
                   rel="noopener"
                   onClick={(event) => event.stopPropagation()}
@@ -371,5 +455,77 @@ export default function LinksExplorer({
         {toast}
       </div>
     </>
+  );
+}
+
+/*
+ * Card "Quem está vendendo agora?": aparece em toda aba nova, antes de copiar qualquer link.
+ * Fica acima do tutorial do site (components/tour.tsx, z-[100]): no primeiro acesso a pessoa
+ * escolhe quem é e depois segue para o tutorial.
+ */
+function SellerPicker({
+  vendedores,
+  onChoose,
+  onSkip,
+}: {
+  vendedores: Vendedor[];
+  onChoose: (etiqueta: string) => void;
+  onSkip: () => void;
+}) {
+  const firstRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => firstRef.current?.focus(), []);
+  const grupos = BRANDS.map((b) => ({ brand: b, lista: vendedores.filter((v) => v.brand === b) })).filter(
+    (g) => g.lista.length,
+  );
+  const primeira = grupos[0]?.lista[0]?.etiqueta;
+
+  return (
+    <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/70 px-4 py-10 backdrop-blur-sm sm:items-center">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="seller-picker-title"
+        className="w-full max-w-[640px] rounded-2xl border border-line bg-surface p-5 shadow-[0_24px_60px_rgba(0,0,0,.55)] sm:p-7"
+      >
+        <p className="eyebrow">Links de pagamento</p>
+        <h2 id="seller-picker-title" className="mt-1 font-display text-xl font-bold uppercase tracking-tight sm:text-2xl">
+          Quem está vendendo agora?
+        </h2>
+        <p className="mt-2 text-sm text-soft">
+          O link que você copiar leva o seu nome até a venda, e a venda entra no Conta Azul já com você como vendedor.
+        </p>
+
+        <div className="mt-5 flex flex-col gap-5">
+          {grupos.map((g) => (
+            <section key={g.brand} aria-label={g.brand}>
+              <h3 className="ui-label mb-2 text-[11px] text-gold-light">{g.brand}</h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {g.lista.map((v) => {
+                  return (
+                    <button
+                      key={v.etiqueta}
+                      ref={v.etiqueta === primeira ? firstRef : undefined}
+                      type="button"
+                      onClick={() => onChoose(v.etiqueta)}
+                      className="rounded-lg border border-line bg-surface-2 px-3 py-3 text-left text-sm font-semibold transition hover:border-line-active hover:bg-gold/10 focus-visible:border-line-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                    >
+                      {v.nome}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={onSkip}
+          className="mt-6 text-sm text-muted underline-offset-4 transition hover:text-soft hover:underline"
+        >
+          Não sou vendedor — copiar sem etiqueta
+        </button>
+      </div>
+    </div>
   );
 }
