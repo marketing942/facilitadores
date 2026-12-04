@@ -17,6 +17,7 @@ import {
   Lightbulb,
   Link2,
   MessageCircle,
+  Presentation,
   Route,
   School,
   Share2,
@@ -142,6 +143,13 @@ export const GROUPS: Group[] = [
         title: "Galeria de Prompts",
         description: "Prompts prontos para o dia a dia de vendas, filtrados por etiqueta (follow-up, pipeline, atendimento) e com cópia em um clique",
         icon: <Sparkles className={icon} />,
+      },
+      {
+        href: "/apresentacoes",
+        label: "Apresentações",
+        title: "Apresentações de produtos",
+        description: "Slides dos produtos para abrir pelo link ou baixar o arquivo e apresentar",
+        icon: <Presentation className={icon} />,
       },
       {
         href: "/cancelamento",

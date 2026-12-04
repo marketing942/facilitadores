@@ -1,10 +1,10 @@
 import type { Entity, Field } from "@/lib/admin-schema";
 import { deleteRow, saveRow } from "@/app/admin/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { inputClass } from "@/components/admin/input-class";
 
 // Peças dos formulários do painel /admin (componentes de servidor: sem JavaScript no navegador).
-export const inputClass =
-  "w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-base font-medium text-ink placeholder:text-muted focus:border-transparent focus:outline-none focus:ring-2 focus:ring-gold-light sm:text-sm";
+export { inputClass };
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 

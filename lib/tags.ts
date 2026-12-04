@@ -8,4 +8,5 @@ export const TAGS = {
   biblioteca: "d-biblioteca",
   trilhas: "d-trilhas",
   prompts: "d-prompts",
+  apresentacoes: "d-apresentacoes",
 } as const;

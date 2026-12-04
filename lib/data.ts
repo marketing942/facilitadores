@@ -121,3 +121,25 @@ export const getPrompts = cached(async (): Promise<PromptsData> => {
   );
   return { etiquetas, prompts };
 }, "prompts", TAGS.prompts);
+
+export type Apresentacao = {
+  id: string;
+  nome: string;
+  descricao: string;
+  url: string | null;
+  arquivo_nome: string | null;
+  arquivo_tamanho: number | null;
+};
+
+/** Apresentações de produtos: só as ativas que têm link ou arquivo. O conteúdo do arquivo não vem aqui. */
+export const getApresentacoes = cached(
+  async (): Promise<Apresentacao[]> =>
+    query<Apresentacao>(
+      `select id, nome, descricao, url, arquivo_nome, arquivo_tamanho
+         from apresentacoes
+        where ativo and (url is not null or arquivo_envio is not null)
+        order by position, nome`,
+    ),
+  "apresentacoes",
+  TAGS.apresentacoes,
+);
