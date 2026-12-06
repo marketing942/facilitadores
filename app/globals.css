@@ -148,7 +148,7 @@ html.has-crosshair, html.has-crosshair * { cursor: none !important; }
 .crosshair.is-lock.is-fire .crosshair-art { transform: rotate(45deg) scale(.72); }
 @media (prefers-reduced-motion: reduce) { .crosshair-art { transition: none; } }
 
-/* Impressão: tema claro e sem menus (usado pelo demonstrativo de cancelamento). */
+/* Impressão: tema claro e sem menus (usado pelos relatórios imprimíveis, como o de comissões). */
 @media print {
   :root {
     --bg: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #fff;
