@@ -32,12 +32,19 @@ function config(): pg.PoolConfig {
 function pool() {
   if (!globalForPg.__pool) {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL não configurado.");
-    globalForPg.__pool = new pg.Pool({
+    const novo = new pg.Pool({
       ...config(),
       ssl: { rejectUnauthorized: false },
       max: 3,
       idleTimeoutMillis: 20_000,
+      keepAlive: true,
+      // sem isso, um banco lento ou uma conexão perdida deixava a página pendurada para sempre
+      connectionTimeoutMillis: 6_000,
+      query_timeout: 20_000,
     });
+    // conexão ociosa derrubada pelo pooler: sem este ouvinte o erro derrubava o processo inteiro
+    novo.on("error", () => {});
+    globalForPg.__pool = novo;
   }
   return globalForPg.__pool;
 }

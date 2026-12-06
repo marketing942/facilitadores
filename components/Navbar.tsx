@@ -44,7 +44,7 @@ export default function Navbar() {
   return (
     <div ref={root} className="print:hidden">
       {/* Topo: marca (leva ao início) + um botão por grupo, que abre a lista das páginas dele, + atalhos de IA. */}
-      <nav className="sticky top-0 z-50 border-b border-line bg-canvas/90 backdrop-blur-lg" aria-label="Principal">
+      <nav className="sticky top-0 z-50 border-b border-line bg-canvas/95" aria-label="Principal">
         <div className="mx-auto max-w-6xl px-4">
           <div className="flex h-12 items-center justify-between gap-4 sm:h-16">
             <Link

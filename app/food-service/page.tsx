@@ -57,7 +57,7 @@ export default function FoodServicePage() {
               className="flex min-h-16 items-center gap-4 rounded-xl border border-line bg-surface p-4 transition hover:border-line-active hover:bg-surface-2"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={app.logo} alt="" width={48} height={48} className="h-12 w-12 flex-none rounded-xl" />
+              <img src={app.logo} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 flex-none rounded-xl" />
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-lg font-bold uppercase tracking-tight text-ink">{app.nome}</span>
                 <span className="block text-sm text-soft">{app.descricao}</span>

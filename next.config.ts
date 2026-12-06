@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   staticPageGenerationTimeout: 300,
   // há outros package-lock.json nas pastas acima; fixa a raiz neste projeto
   turbopack: { root: path.resolve(".") },
+  // imagens e dados estáticos da pasta public: o navegador guarda por 1 dia e renova em segundo plano por até 7
+  // (sem isso, cada visita perguntava ao servidor se cada imagem mudou)
+  async headers() {
+    return [
+      {
+        source: "/:arquivo(.+)\\.(png|jpg|jpeg|webp|svg|gif|json)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ];
+  },
   // a aba "Acessos" mudou de nome; o endereço antigo continua funcionando
   async redirects() {
     return [

@@ -31,7 +31,7 @@ export function FilterPanel({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="z-10 -mx-4 bg-background/95 px-4 pb-3 pt-4 backdrop-blur sm:sticky sm:top-16 sm:-mx-6 sm:px-6">
+    <div className="z-10 -mx-4 bg-background/95 px-4 pb-3 pt-4 sm:sticky sm:top-16 sm:-mx-6 sm:px-6">
       <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-3 sm:gap-3 sm:p-4">
         {search}
 

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await hasSession("site"))) return new Response("Acesso não autorizado.", { status: 401 });
   const { id } = await params;
   if (!UUID.test(id)) return new Response("Arquivo não encontrado.", { status: 404 });
@@ -17,6 +17,11 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     [id],
   );
   if (!item) return new Response("Arquivo não encontrado.", { status: 404 });
+
+  // o navegador guarda o arquivo e só pergunta se mudou: se não mudou, nada é lido do banco (304)
+  const etag = `"${item.arquivo_envio}"`;
+  const cabecalhoComum = { ETag: etag, "Cache-Control": "private, no-cache", "X-Content-Type-Options": "nosniff" };
+  if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: cabecalhoComum });
 
   const partes = await query<{ indice: number }>(
     "select indice from apresentacao_partes where apresentacao_id = $1 and envio = $2 order by indice",
@@ -44,8 +49,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
       "Content-Type": "text/html; charset=utf-8",
       "Content-Disposition": `attachment; filename="${simples}"; filename*=UTF-8''${completo}`,
       "Content-Security-Policy": "sandbox",
-      "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, no-store",
+      ...cabecalhoComum,
     },
   });
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { query } from "@/lib/db";
 import { SITE_COOKIE, sha } from "@/lib/auth";
+import { sessaoConferida } from "@/lib/session-cache";
 
 // Porta do site: sem a senha comum (cookie de sessão válido por 8 horas), tudo vai para /acesso.
 // Ficam de fora: /acesso (o próprio login), /admin (tem login próprio), /api (usada por n8n, bots e planilhas),
@@ -8,11 +9,16 @@ import { SITE_COOKIE, sha } from "@/lib/auth";
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SITE_COOKIE)?.value;
   if (token) {
+    const hash = sha(token);
     try {
-      const rows = await query("select 1 from sessions where token_hash = $1 and kind = 'site' and expires_at > now()", [sha(token)]);
-      if (rows.length > 0) return NextResponse.next();
+      // a conferência fica guardada por 60 s (lib/session-cache.ts): só a primeira requisição consulta o banco
+      const valida = await sessaoConferida(hash, async () => {
+        const rows = await query("select 1 from sessions where token_hash = $1 and kind = 'site' and expires_at > now()", [hash]);
+        return rows.length > 0;
+      });
+      if (valida) return NextResponse.next();
     } catch {
-      // banco fora do ar: trata como sem sessão
+      // banco fora do ar: trata como sem sessão (e nada fica guardado, a próxima requisição tenta de novo)
     }
   }
   const url = request.nextUrl.clone();
@@ -25,5 +31,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!acesso|admin|api|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png|.*\\.(?:png|jpg|jpeg|webp|svg|gif|ico|pdf|txt|xml|webmanifest)$).*)"],
+  matcher: ["/((?!acesso|admin|api|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png|.*\\.(?:png|jpg|jpeg|webp|svg|gif|ico|json|pdf|txt|xml|webmanifest)$).*)"],
 };
