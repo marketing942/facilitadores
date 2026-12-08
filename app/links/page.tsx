@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCatalog } from "@/lib/catalog";
+import { getConcursos } from "@/lib/concursos";
 import { getVendedores } from "@/lib/vendedores";
 import LinksExplorer from "./links-explorer";
 
@@ -15,12 +16,13 @@ export default async function Page() {
   let lastChangeAt = 0;
   let falhou = false;
   const vendedoresP = getVendedores(); // nunca falha: sem o Jarvis, usa a lista de reserva
+  const concursosP = getConcursos(); // nunca falha: sem o Jarvis, nenhum produto pergunta o concurso
   try {
     ({ items, lastChangeAt } = await getCatalog());
   } catch {
     falhou = true;
   }
-  const vendedores = await vendedoresP;
+  const [vendedores, concursos] = await Promise.all([vendedoresP, concursosP]);
 
   return (
     <main className="mx-auto w-full max-w-[1240px] px-4 pb-4 pt-8 sm:pb-12 sm:px-6">
@@ -49,7 +51,7 @@ export default async function Page() {
         </p>
       )}
 
-      <LinksExplorer items={items} lastChangeAt={lastChangeAt} vendedores={vendedores} />
+      <LinksExplorer items={items} lastChangeAt={lastChangeAt} vendedores={vendedores} concursos={concursos} />
     </main>
   );
 }

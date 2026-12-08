@@ -11,6 +11,8 @@ export type Brand = "CPPEM" | "Colégio" | "Unicive";
 
 export type CatalogItem = {
   id: string;
+  /** Id do produto como a venda e o Jarvis enxergam (`marketplace_id`); casa com a lista de concursos. */
+  productId: string;
   name: string;
   product: string;
   brand: Brand;
@@ -90,6 +92,7 @@ function toItem(product: GuruProduct, offer: GuruOffer, featured: Set<string>): 
   const name = displayName(product.name, offer.name);
   return {
     id: offer.id,
+    productId: product.marketplace_id || product.id,
     name,
     product: product.name.replace(/\s+/g, " ").trim(),
     brand: brandOf(product, url),
@@ -128,7 +131,7 @@ async function buildCatalog(): Promise<Catalog> {
  */
 // A chave leva uma versão: o Data Cache sobrevive a deploys, então mudanças no formato
 // do item (nome, campos novos) precisam invalidar o que está guardado.
-export const getCatalog = unstable_cache(buildCatalog, ["catalogo-guru", "v3"], {
+export const getCatalog = unstable_cache(buildCatalog, ["catalogo-guru", "v4"], {
   revalidate: 600,
   tags: [CATALOG_TAG],
 });

@@ -14,6 +14,8 @@ const RESERVE = 8;
 
 export type GuruProduct = {
   id: string;
+  /** Id que aparece na venda (`product.id` da transação) e no Jarvis: "1417031144" ou "prd_…". */
+  marketplace_id?: string | null;
   name: string;
   type: "product" | "plan" | "eticket" | string;
   is_hidden: number;

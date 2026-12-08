@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransiti
 import { useRouter } from "next/navigation";
 import { Check, Copy, ExternalLink, RefreshCw, Star, UserRound } from "lucide-react";
 import type { CatalogItem } from "@/lib/catalog";
+import type { ProdutoConcursos } from "@/lib/concursos";
 import { linkComEtiqueta } from "@/lib/etiqueta";
 import type { Vendedor } from "@/lib/vendedores";
 import { copyText, Highlight, normalize } from "@/components/explorer-kit";
@@ -95,10 +96,13 @@ export default function LinksExplorer({
   items,
   lastChangeAt,
   vendedores,
+  concursos,
 }: {
   items: CatalogItem[];
   lastChangeAt: number;
   vendedores: Vendedor[];
+  /** Produtos que perguntam "Qual concurso?" ao copiar (lista do Jarvis). */
+  concursos: ProdutoConcursos[];
 }) {
   const [query, setQuery] = useState("");
   const storedSeller = useSyncExternalStore(subscribeSeller, getSeller, () => SELLER_SERVER);
@@ -116,6 +120,9 @@ export default function LinksExplorer({
   const [isRefreshing, startRefresh] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  // Link de produto que muda de item conforme o concurso: espera a escolha antes de copiar/abrir.
+  const [pedindo, setPedindo] = useState<{ itemId: string; acao: "copiar" | "abrir"; opcoes: ProdutoConcursos } | null>(null);
+  const concursosDe = useMemo(() => new Map(concursos.map((c) => [c.produtoId, c])), [concursos]);
 
   useEffect(() => {
     if (!toast) return;
@@ -159,7 +166,8 @@ export default function LinksExplorer({
   const searching = terms.length > 0 || onlyFavorites;
   const ordered = searching ? visible : [...starred, ...visible.filter((item) => !starred.includes(item))];
 
-  const urlOf = (item: CatalogItem) => linkComEtiqueta(item.url, seller?.etiqueta ?? null);
+  const urlOf = (item: CatalogItem, concurso: string | null = null) =>
+    linkComEtiqueta(item.url, seller?.etiqueta ?? null, concurso);
 
   function chooseSeller(etiqueta: string) {
     saveSeller(etiqueta);
@@ -168,13 +176,32 @@ export default function LinksExplorer({
     searchRef.current?.focus();
   }
 
-  function copy(item: CatalogItem) {
+  /** Opções de concurso do produto, só quando há vendedor (o concurso viaja na etiqueta dele). */
+  const opcoesDe = (item: CatalogItem) => (seller ? concursosDe.get(item.productId) : undefined);
+
+  function copy(item: CatalogItem, concurso?: { chave: string | null; rotulo: string }) {
     if (askSeller) return; // o card está na frente: primeiro diz quem é
-    copyText(urlOf(item), () => {
+    const opcoes = opcoesDe(item);
+    if (opcoes && !concurso) {
+      setPedindo({ itemId: item.id, acao: "copiar", opcoes });
+      return;
+    }
+    const url = urlOf(item, concurso?.chave ?? null);
+    copyText(url, () => {
       setCopied(item.id);
-      setToast(seller ? `✓ Link de ${seller.nome.split(" ")[0]} copiado: ${item.name}` : `✓ Link copiado: ${item.name}`);
+      const quem = seller ? `de ${seller.nome.split(" ")[0]}${concurso ? ` (${concurso.rotulo})` : ""} ` : "";
+      setToast(`✓ Link ${quem}copiado: ${item.name}`);
       setTimeout(() => setCopied((current) => (current === item.id ? null : current)), 1600);
     });
+  }
+
+  function chooseConcurso(chave: string | null, rotulo: string) {
+    const item = pedindo && items.find((i) => i.id === pedindo.itemId);
+    const acao = pedindo?.acao;
+    setPedindo(null);
+    if (!item) return;
+    if (acao === "copiar") copy(item, { chave, rotulo });
+    else window.open(urlOf(item, chave), "_blank", "noopener");
   }
 
   function toggleFavorite(item: CatalogItem) {
@@ -215,6 +242,16 @@ export default function LinksExplorer({
     <>
       {askSeller && (
         <SellerPicker vendedores={vendedores} onChoose={chooseSeller} onSkip={() => chooseSeller(SELLER_NONE)} />
+      )}
+
+      {pedindo && (
+        <ConcursoPicker
+          nome={items.find((i) => i.id === pedindo.itemId)?.name ?? ""}
+          opcoes={pedindo.opcoes}
+          acao={pedindo.acao}
+          onChoose={chooseConcurso}
+          onCancel={() => setPedindo(null)}
+        />
       )}
 
       {storedSeller !== SELLER_SERVER && !askSeller && (
@@ -429,7 +466,14 @@ export default function LinksExplorer({
                   href={urlOf(item)}
                   target="_blank"
                   rel="noopener"
-                  onClick={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const opcoes = opcoesDe(item);
+                    if (opcoes) {
+                      event.preventDefault();
+                      setPedindo({ itemId: item.id, acao: "abrir", opcoes });
+                    }
+                  }}
                   aria-label="Abrir checkout"
                   className="ghost-button flex w-9 items-center justify-center rounded-md text-muted transition hover:text-gold-pale md:w-11"
                 >
@@ -525,6 +569,81 @@ function SellerPicker({
         >
           Não sou vendedor — copiar sem etiqueta
         </button>
+      </div>
+    </div>
+  );
+}
+
+/*
+ * "Qual concurso?": aparece ao copiar (ou abrir) o link de um produto que, no Conta Azul,
+ * muda de item conforme o concurso do aluno. A 1ª opção usa o item padrão e o link sai só
+ * com o vendedor; as outras viram `?src=v-<vendedor>--<concurso>`. A lista vem do Jarvis.
+ */
+function ConcursoPicker({
+  nome,
+  opcoes,
+  acao,
+  onChoose,
+  onCancel,
+}: {
+  nome: string;
+  opcoes: ProdutoConcursos;
+  acao: "copiar" | "abrir";
+  onChoose: (chave: string | null, rotulo: string) => void;
+  onCancel: () => void;
+}) {
+  const firstRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => firstRef.current?.focus(), []);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onCancel();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+  const padrao = opcoes.padrao ?? "Padrão";
+  const botao =
+    "rounded-lg border border-line bg-surface-2 px-3 py-3 text-left text-sm font-semibold transition hover:border-line-active hover:bg-gold/10 focus-visible:border-line-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60";
+
+  return (
+    <div
+      className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/70 px-4 py-10 backdrop-blur-sm sm:items-center"
+      onClick={onCancel}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="concurso-picker-title"
+        onClick={(event) => event.stopPropagation()}
+        className="w-full max-w-[520px] rounded-2xl border border-line bg-surface p-5 shadow-[0_24px_60px_rgba(0,0,0,.55)] sm:p-7"
+      >
+        <p className="eyebrow line-clamp-2">{nome}</p>
+        <h2 id="concurso-picker-title" className="mt-1 font-display text-xl font-bold uppercase tracking-tight sm:text-2xl">
+          Qual concurso?
+        </h2>
+        <p className="mt-2 text-sm text-soft">
+          O concurso do aluno vai junto no link, e a venda entra no Conta Azul com o item certo.
+        </p>
+
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <button ref={firstRef} type="button" onClick={() => onChoose(null, padrao)} className={botao}>
+            {padrao}
+          </button>
+          {opcoes.concursos.map((c) => (
+            <button key={c.chave} type="button" onClick={() => onChoose(c.chave, c.rotulo)} className={botao}>
+              {c.rotulo}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span className="text-muted">{acao === "copiar" ? "Escolha para copiar o link." : "Escolha para abrir o checkout."}</span>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-10 text-muted underline-offset-4 transition hover:text-soft hover:underline"
+          >
+            Cancelar
+          </button>
+        </div>
       </div>
     </div>
   );
