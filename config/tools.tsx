@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SlackLogo } from "@/components/slack-logo";
 import {
   BookOpen,
   Briefcase,
@@ -61,7 +62,7 @@ export const GROUPS: Group[] = [
   {
     id: "geral",
     label: "Geral",
-    description: "Wi-Fi, dados da empresa, redes sociais e o Livro dos Recordes",
+    description: "Wi-Fi, Slack, dados da empresa, redes sociais e o Livro dos Recordes",
     icon: <Users className={icon} />,
     tools: [
       {
@@ -70,6 +71,13 @@ export const GROUPS: Group[] = [
         title: "Wi-Fi",
         description: "Rede e QR Code para visitantes e senhas das redes internas",
         icon: <Wifi className={icon} />,
+      },
+      {
+        href: "/slack",
+        label: "Slack",
+        title: "Slack",
+        description: "Acesso ao workspace da equipe e convite com QR Code para quem vai entrar",
+        icon: <SlackLogo mono className={icon} />,
       },
       {
         href: "/empresa",

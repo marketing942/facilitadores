@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import QRCode from "qrcode";
+import { ExternalLink } from "lucide-react";
+import { CopyButton } from "@/components/copy-button";
+import { PageHeader } from "@/components/page-header";
+import { SlackLogo } from "@/components/slack-logo";
+import { SLACK } from "@/config/slack";
+
+// Aba Slack (/slack, grupo Geral): acesso ao workspace e convite (link + QR Code). Links em config/slack.ts.
+export const metadata: Metadata = {
+  title: "Slack | Utilitários CPPEM",
+  description: "Acesso ao workspace da CPPEM no Slack e convite para novos membros.",
+};
+
+const botao = "ui-label inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 text-xs";
+
+export default async function SlackPage() {
+  // gerado no build: a página é estática
+  const qr = await QRCode.toString(SLACK.convite, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
+
+  return (
+    <main className="mx-auto w-full max-w-4xl px-4 pb-4 pt-8 sm:px-6 sm:pb-12">
+      <PageHeader crumb="Slack" eyebrow="Geral · Grupo CPPEM" title={<>Slack <span className="text-gold-light">da CPPEM</span></>} />
+
+      <section aria-labelledby="acesso" className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+        <div className="flex items-center gap-4">
+          <span className="flex h-16 w-16 flex-none items-center justify-center rounded-2xl bg-white p-3 sm:h-20 sm:w-20">
+            <SlackLogo className="h-full w-full" />
+          </span>
+          <div className="min-w-0">
+            <h2 id="acesso" className="font-display text-xl font-bold uppercase tracking-tight text-ink sm:text-2xl">Entrar no workspace</h2>
+            <p className="mt-1 text-sm text-soft">Para quem já faz parte do Slack da equipe.</p>
+          </div>
+        </div>
+        <p className="mt-4 break-all font-mono text-sm text-gold-pale">{SLACK.acesso}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href={SLACK.acesso} target="_blank" rel="noopener noreferrer" className={`gold-button ${botao}`}>
+            <ExternalLink className="h-4 w-4" />
+            Abrir o Slack
+          </a>
+          <CopyButton value={SLACK.acesso} label="Copiar link" variant="ghost" />
+        </div>
+      </section>
+
+      <section aria-labelledby="convite" className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-6">
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div>
+            <h2 id="convite" className="ui-label text-sm text-gold-light">Convite para o workspace</h2>
+            <p className="mt-2 text-sm text-ink-soft">
+              Para quem ainda não está no Slack. Envie o link ou mostre o QR Code para a pessoa entrar.
+            </p>
+            <p className="mt-4 break-all font-mono text-sm text-gold-pale">{SLACK.convite}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <CopyButton value={SLACK.convite} label="Copiar convite" />
+              <a href={SLACK.convite} target="_blank" rel="noopener noreferrer" className={`ghost-button ${botao}`}>
+                <ExternalLink className="h-4 w-4" />
+                Abrir convite
+              </a>
+            </div>
+          </div>
+
+          <figure className="mx-auto w-full max-w-[240px] sm:mx-0">
+            <div
+              role="img"
+              aria-label="QR Code do convite para o Slack da CPPEM"
+              className="rounded-xl bg-white p-4 [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
+              dangerouslySetInnerHTML={{ __html: qr }}
+            />
+            <figcaption className="mt-2 text-center text-xs text-soft">Aponte a câmera do celular para entrar</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  );
+}

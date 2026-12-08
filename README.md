@@ -15,6 +15,7 @@ página inicial e os textos do tutorial guiado se montam sozinhos a partir dele.
 | Grupo | Aba | Rota | Dados |
 | --- | --- | --- | --- |
 | Geral | Wi-Fi | `/wifi` | banco · `/admin/wifi` |
+| Geral | Slack | `/slack` | `config/slack.ts` (QR Code gerado do link de convite) |
 | Geral | Dados da empresa | `/empresa` | banco · `/admin/empresa` |
 | Geral | Livro dos Recordes | link externo | `config/tools.tsx` |
 | Geral | Redes sociais | `/redes-sociais` | banco · `/admin/redes` |

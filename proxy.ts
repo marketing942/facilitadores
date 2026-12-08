@@ -3,7 +3,7 @@ import { query } from "@/lib/db";
 import { SITE_COOKIE, sha } from "@/lib/auth";
 import { sessaoConferida } from "@/lib/session-cache";
 
-// Porta do site: sem a senha comum (cookie de sessão válido por 8 horas), tudo vai para /acesso.
+// Porta do site: sem a senha comum (cookie de sessão válido por 24 horas), tudo vai para /acesso.
 // Ficam de fora: /acesso (o próprio login), /admin (tem login próprio), /api (usada por n8n, bots e planilhas),
 // arquivos do Next e imagens/ícones públicos.
 export async function proxy(request: NextRequest) {
