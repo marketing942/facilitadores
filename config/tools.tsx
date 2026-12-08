@@ -8,7 +8,6 @@ import {
   Bus,
   Calculator,
   HandCoins,
-  CalendarCheck,
   CreditCard,
   Dumbbell,
   GraduationCap,
@@ -199,7 +198,7 @@ export const GROUPS: Group[] = [
   {
     id: "servicos",
     label: "Serviços",
-    description: "Comida, academia, saúde, transporte, finanças, metas, educação e benefícios",
+    description: "Comida, academia, saúde, transporte, finanças, educação e benefícios",
     icon: <Store className={icon} />,
     tools: [
       {
@@ -244,13 +243,6 @@ export const GROUPS: Group[] = [
         title: "Finanças",
         description: "App Domínio Financeiro e o e-book de educação financeira",
         icon: <Wallet className={icon} />,
-      },
-      {
-        href: "/metas",
-        label: "Metas e organização",
-        title: "Metas e organização pessoal",
-        description: "App Life Board: metas do ano, rotina de treino, anotações e evolução",
-        icon: <CalendarCheck className={icon} />,
       },
       {
         href: "/educacao",

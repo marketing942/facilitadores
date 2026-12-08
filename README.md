@@ -36,7 +36,6 @@ página inicial e os textos do tutorial guiado se montam sozinhos a partir dele.
 | Serviços | Autoescola | `/autoescola` | `config/autoescola.ts` + `public/servicos/dirija-logo.jpg` |
 | Serviços | Transporte | `/transporte` | `config/transporte.ts` |
 | Serviços | Finanças | `/financas` | na própria página |
-| Serviços | Metas e organização | `/metas` | na própria página |
 | Serviços | Educação | `/educacao` | na própria página |
 | Serviços | Parceiros | link externo | `config/tools.tsx` |
 | Ferramentas | Sistemas e links | `/ferramentas` | banco · `/admin/ferramentas` |
