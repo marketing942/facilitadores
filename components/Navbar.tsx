@@ -52,7 +52,7 @@ export default function Navbar() {
               aria-current={onHome ? "page" : undefined}
               className="min-w-0 shrink py-3 font-ui text-xs font-bold uppercase tracking-[0.1em] text-gold-light min-[400px]:text-sm min-[400px]:tracking-[0.14em]"
             >
-              <span className="max-[399px]:hidden">Utilitários </span>CPPEM
+              <span className="max-[399px]:hidden">Facilitadores </span>CPPEM
             </Link>
 
             <div data-tour="menu" className="ml-auto hidden items-center gap-1.5 lg:flex xl:gap-2">

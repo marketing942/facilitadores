@@ -5,6 +5,7 @@ import { sessaoConferida } from "@/lib/session-cache";
 
 // Porta do site: sem a senha comum (cookie de sessão válido por 24 horas), tudo vai para /acesso.
 // Ficam de fora: /acesso (o próprio login), /admin (tem login próprio), /api (usada por n8n, bots e planilhas),
+// /slack/app (só redireciona para as lojas oficiais; pode ir junto com o convite),
 // arquivos do Next e imagens/ícones públicos.
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SITE_COOKIE)?.value;
@@ -31,5 +32,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!acesso|admin|api|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png|.*\\.(?:png|jpg|jpeg|webp|svg|gif|ico|json|pdf|txt|xml|webmanifest)$).*)"],
+  matcher: ["/((?!acesso|admin|api|slack/app$|_next/|favicon\\.ico|icon\\.png|apple-icon\\.png|.*\\.(?:png|jpg|jpeg|webp|svg|gif|ico|json|pdf|txt|xml|webmanifest)$).*)"],
 };

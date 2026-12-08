@@ -7,7 +7,7 @@ import { getRedes } from "@/lib/data";
 
 // Aba Redes sociais (/redes-sociais, grupo Geral): redes de cada BU. Dados no banco (painel /admin/redes).
 export const metadata: Metadata = {
-  title: "Redes sociais | Utilitários CPPEM",
+  title: "Redes sociais | Facilitadores CPPEM",
   description: "Todas as redes sociais de cada BU da CPPEM, prontas para abrir e copiar.",
 };
 

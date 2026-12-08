@@ -14,7 +14,7 @@ type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-exp
 export async function generateMetadata({ params }: { params: Promise<{ secao: string }> }): Promise<Metadata> {
   const { secao: slug } = await params;
   const secao = SECOES.find((s) => s.slug === slug);
-  return { title: `${secao?.titulo ?? "Painel"} | Utilitários CPPEM` };
+  return { title: `${secao?.titulo ?? "Painel"} | Facilitadores CPPEM` };
 }
 
 async function loadRows(e: Entity): Promise<Row[]> {

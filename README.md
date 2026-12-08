@@ -1,4 +1,4 @@
-# Utilitários CPPEM
+# Facilitadores CPPEM
 
 Sistema interno da equipe CPPEM: links, calculadoras, Wi-Fi, dados da empresa, estudo e benefícios,
 num só lugar. Feito em **Next.js 16 (App Router) + React 19 + Tailwind CSS 4**, em TypeScript.
@@ -15,7 +15,7 @@ página inicial e os textos do tutorial guiado se montam sozinhos a partir dele.
 | Grupo | Aba | Rota | Dados |
 | --- | --- | --- | --- |
 | Geral | Wi-Fi | `/wifi` | banco · `/admin/wifi` |
-| Geral | Slack | `/slack` | `config/slack.ts` (QR Code gerado do link de convite) |
+| Geral | Slack | `/slack` | `config/slack.ts` (QR Code gerado do link de convite; `/slack/app` leva à loja certa do aparelho) |
 | Geral | Dados da empresa | `/empresa` | banco · `/admin/empresa` |
 | Geral | Livro dos Recordes | link externo | `config/tools.tsx` |
 | Geral | Redes sociais | `/redes-sociais` | banco · `/admin/redes` |

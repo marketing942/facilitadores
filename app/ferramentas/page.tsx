@@ -5,7 +5,7 @@ import FerramentasLista from "./ferramentas-lista";
 
 // Aba Ferramentas (/ferramentas): sistemas e links internos com filtro por setor. Dados no banco (painel /admin/ferramentas).
 export const metadata: Metadata = {
-  title: "Sistemas e links | Utilitários CPPEM",
+  title: "Sistemas e links | Facilitadores CPPEM",
   description: "Sistemas e links internos da CPPEM.",
 };
 

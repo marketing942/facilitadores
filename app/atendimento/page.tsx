@@ -5,7 +5,7 @@ import AtendimentoExplorer from "./atendimento-explorer";
 
 // Aba Atendimento (/atendimento, grupo Comercial): links de atendimento e suporte por BU. Dados no banco (painel /admin/atendimento).
 export const metadata: Metadata = {
-  title: "Links de atendimento e suporte | Utilitários CPPEM",
+  title: "Links de atendimento e suporte | Facilitadores CPPEM",
   description: "Todos os links de atendimento e suporte do Grupo CPPEM, por empresa e por tipo, prontos para copiar.",
 };
 

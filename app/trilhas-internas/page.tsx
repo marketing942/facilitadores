@@ -5,7 +5,7 @@ import TrilhasExplorer from "@/components/trilhas-explorer";
 
 // Aba Trilhas Internas (/trilhas-internas, grupo Estudo). Dados no banco (painel /admin/trilhas-internas); mesma lista das Trilhas G4.
 export const metadata: Metadata = {
-  title: "Trilhas Internas | Utilitários CPPEM",
+  title: "Trilhas Internas | Facilitadores CPPEM",
   description: "Tutoriais e treinamentos feitos pelo time da CPPEM, por área.",
 };
 

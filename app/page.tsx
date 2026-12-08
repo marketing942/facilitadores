@@ -7,7 +7,7 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:py-16">
       <div className="mb-6 text-center sm:mb-10">
         <div className="eyebrow mb-3 justify-center sm:mb-4">Grupo CPPEM</div>
-        <h1 className="page-title mb-2 text-2xl sm:mb-3 sm:text-4xl">Utilitários da equipe</h1>
+        <h1 className="page-title mb-2 text-2xl sm:mb-3 sm:text-4xl">Facilitadores da equipe</h1>
         <p className="text-base text-ink-soft">Ferramentas e informações internas, num só lugar</p>
       </div>
 

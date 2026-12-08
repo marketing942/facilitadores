@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { criarEtiqueta, enviarPrompts, excluirEtiqueta, excluirPrompt, salvarEtiqueta, salvarPrompt } from "./actions";
 
-export const metadata: Metadata = { title: "Galeria de Prompts | Utilitários CPPEM" };
+export const metadata: Metadata = { title: "Galeria de Prompts | Facilitadores CPPEM" };
 export const dynamic = "force-dynamic";
 
 type Etiqueta = { id: string; nome: string };

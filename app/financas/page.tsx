@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 
 // Aba Finanças (/financas, grupo Serviços): app Domínio Financeiro e o e-book de educação financeira.
 export const metadata: Metadata = {
-  title: "Finanças | Utilitários CPPEM",
+  title: "Finanças | Facilitadores CPPEM",
   description: "App Domínio Financeiro para organizar seu dinheiro e o e-book de educação financeira.",
 };
 

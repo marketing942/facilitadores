@@ -5,7 +5,7 @@ import GaleriaPrompts from "./galeria-prompts";
 
 // Galeria de Prompts (/prompts): prompts em Markdown enviados pelo painel (/admin/prompts), com filtro por etiqueta.
 export const metadata: Metadata = {
-  title: "Galeria de Prompts | Utilitários CPPEM",
+  title: "Galeria de Prompts | Facilitadores CPPEM",
   description: "Prompts prontos para a equipe comercial, com filtro por etiqueta e cópia em um clique.",
 };
 

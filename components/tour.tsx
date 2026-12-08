@@ -15,7 +15,7 @@ type Passo = { alvo?: string; titulo: string; texto: string };
 
 const PASSOS: Passo[] = [
   {
-    titulo: "Bem-vindo aos Utilitários CPPEM",
+    titulo: "Bem-vindo aos Facilitadores CPPEM",
     texto: "Em poucos passos você conhece o sistema. Avance no seu ritmo, ou pule quando quiser.",
   },
   {

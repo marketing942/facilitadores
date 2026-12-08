@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
-import { ExternalLink } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { PageHeader } from "@/components/page-header";
 import { SlackLogo } from "@/components/slack-logo";
@@ -8,7 +8,7 @@ import { SLACK } from "@/config/slack";
 
 // Aba Slack (/slack, grupo Geral): acesso ao workspace e convite (link + QR Code). Links em config/slack.ts.
 export const metadata: Metadata = {
-  title: "Slack | Utilitários CPPEM",
+  title: "Slack | Facilitadores CPPEM",
   description: "Acesso ao workspace da CPPEM no Slack e convite para novos membros.",
 };
 
@@ -39,6 +39,19 @@ export default async function SlackPage() {
             Abrir o Slack
           </a>
           <CopyButton value={SLACK.acesso} label="Copiar link" variant="ghost" />
+        </div>
+
+        <div className="mt-5 border-t border-line pt-5">
+          <h3 className="ui-label text-sm text-gold-light">Baixar o app</h3>
+          <p className="mt-1 text-sm text-soft">
+            Um link só: no iPhone abre a App Store, no Android abre a Google Play e no computador abre o download do Slack.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href="/slack/app" target="_blank" rel="noopener noreferrer" className={`gold-button ${botao}`}>
+              <Download className="h-4 w-4" />
+              Baixar o Slack
+            </a>
+          </div>
         </div>
       </section>
 

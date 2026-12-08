@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/admin/shell";
 import { inputClass } from "@/components/admin/forms";
 import { MIN_PASSWORD, requireAdmin } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Senhas | Utilitários CPPEM" };
+export const metadata: Metadata = { title: "Senhas | Facilitadores CPPEM" };
 export const dynamic = "force-dynamic";
 
 function Campo({ name, label, autoComplete }: { name: string; label: string; autoComplete: string }) {

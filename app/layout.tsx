@@ -11,7 +11,7 @@ const oxanium = Oxanium({ variable: "--font-display", subsets: ["latin"] });
 const rajdhani = Rajdhani({ variable: "--font-ui", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
-  title: "Utilitários CPPEM",
+  title: "Facilitadores CPPEM",
   description: "Ferramentas e informações internas da equipe CPPEM: links, calculadoras, Wi-Fi e dados da empresa.",
   robots: { index: false, follow: false },
 };

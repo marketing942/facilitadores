@@ -18,7 +18,7 @@ import {
 } from "@/config/autoescola";
 
 export const metadata: Metadata = {
-  title: "Autoescola Dirija+ | Utilitários CPPEM",
+  title: "Autoescola Dirija+ | Facilitadores CPPEM",
   description: "Parceria CPPEM e Autoescola Dirija+ para tirar a CNH AB (carro e moto), com os valores da autoescola e do Detran-PE.",
 };
 

@@ -7,7 +7,7 @@ import { query } from "@/lib/db";
 import { excluirApresentacao } from "./actions";
 import FormApresentacao, { type ApresentacaoAdmin } from "./form-apresentacao";
 
-export const metadata: Metadata = { title: "Apresentações | Utilitários CPPEM" };
+export const metadata: Metadata = { title: "Apresentações | Facilitadores CPPEM" };
 export const dynamic = "force-dynamic";
 
 // Painel das Apresentações de produtos: cadastro por link e/ou arquivo HTML.

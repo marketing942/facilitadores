@@ -4,7 +4,7 @@ import CalculadoraStone from "@/components/CalculadoraStone";
 
 // Aba Guru + Stone (/calculadora, grupo Comercial). A lógica fica em components/CalculadoraStone.tsx.
 export const metadata: Metadata = {
-  title: "Calculadora Guru + Stone | Utilitários CPPEM",
+  title: "Calculadora Guru + Stone | Facilitadores CPPEM",
   description: "Simule juros, parcelas e valor líquido recebido via Guru + Stone",
 };
 

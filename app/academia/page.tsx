@@ -6,7 +6,7 @@ import MaisPerto from "./mais-perto";
 
 // Aba Academia (/academia, grupo Serviços): Plano Selfit e unidades de Caruaru. Dados em config/academia.ts.
 export const metadata: Metadata = {
-  title: "Academia: Selfit | Utilitários CPPEM",
+  title: "Academia: Selfit | Facilitadores CPPEM",
   description: "Plano Plus Corporativo Selfit para alunos e colaboradores do CPPEM, com a unidade mais perto de você.",
 };
 

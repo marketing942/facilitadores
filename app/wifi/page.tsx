@@ -10,7 +10,7 @@ import { getWifiInternas, getWifiVisitantes } from "@/lib/data";
 
 // Aba Wi-Fi (/wifi, grupo Geral): rede de visitantes com QR Code e redes internas com senha oculta. Dados no banco (painel /admin/wifi). As senhas internas só saem do banco com a senha da equipe.
 export const metadata: Metadata = {
-  title: "Wi-Fi | Utilitários CPPEM",
+  title: "Wi-Fi | Facilitadores CPPEM",
   description: "Rede e QR Code para visitantes e senhas das redes internas.",
 };
 

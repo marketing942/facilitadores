@@ -5,7 +5,7 @@ import ListaApresentacoes from "./lista-apresentacoes";
 
 // Apresentações (/apresentacoes): slides dos produtos, por link e/ou arquivo HTML. Cadastro em /admin/apresentacoes.
 export const metadata: Metadata = {
-  title: "Apresentações | Utilitários CPPEM",
+  title: "Apresentações | Facilitadores CPPEM",
   description: "Slides de apresentação dos produtos para a equipe comercial.",
 };
 

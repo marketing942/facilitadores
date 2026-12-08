@@ -7,7 +7,7 @@ import TrilhasExplorer from "@/components/trilhas-explorer";
 
 // Aba Trilhas G4 Skills (/trilhas, grupo Estudo). Dados no banco (painel /admin/trilhas-g4); a lista é components/trilhas-explorer.tsx.
 export const metadata: Metadata = {
-  title: "Trilhas G4 Skills | Utilitários CPPEM",
+  title: "Trilhas G4 Skills | Facilitadores CPPEM",
   description: "Trilhas de cursos do G4 Skills por área, com o passo a passo e o link de cada curso.",
 };
 

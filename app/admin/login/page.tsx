@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { hasSession } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Painel | Utilitários CPPEM" };
+export const metadata: Metadata = { title: "Painel | Facilitadores CPPEM" };
 export const dynamic = "force-dynamic";
 
 // Entrada do painel administrativo (/admin): senha única, trocada em /admin/seguranca.

@@ -6,7 +6,7 @@ import Locais from "./locais";
 
 // Aba Food Service (/food-service, grupo Serviços): banner, locais com selo de horário e apps. Dados em config/food.ts.
 export const metadata: Metadata = {
-  title: "Food Service | Utilitários CPPEM",
+  title: "Food Service | Facilitadores CPPEM",
   description: "Restaurante parceiro, cantinas do prédio e apps de delivery recomendados.",
 };
 

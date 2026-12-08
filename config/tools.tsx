@@ -31,7 +31,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-// O sistema de utilitários da equipe. Cada ferramenta pertence a um GRUPO; o menu do topo (desktop),
+// O Facilitadores, sistema da equipe. Cada ferramenta pertence a um GRUPO; o menu do topo (desktop),
 // a barra de baixo (celular) e a página inicial se montam sozinhos a partir desta lista. Para criar
 // uma aba nova: acrescente a ferramenta no grupo certo (ou crie um grupo, se for um assunto novo).
 

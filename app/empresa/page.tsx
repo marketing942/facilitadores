@@ -7,7 +7,7 @@ import { getEmpresa } from "@/lib/data";
 
 // Aba Dados da empresa (/empresa, grupo Geral): CNPJ, Pix, endereço e telefones. Dados no banco (painel /admin/empresa).
 export const metadata: Metadata = {
-  title: "Dados da empresa | Utilitários CPPEM",
+  title: "Dados da empresa | Facilitadores CPPEM",
   description: "CNPJ, chave Pix e endereço da CPPEM, prontos para copiar.",
 };
 

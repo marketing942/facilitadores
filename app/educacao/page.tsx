@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 
 // Aba Educação (/educacao, grupo Serviços): Supletivo, Unicive e Colégio.
 export const metadata: Metadata = {
-  title: "Educação | Utilitários CPPEM",
+  title: "Educação | Facilitadores CPPEM",
   description: "Supletivo, faculdade EAD com bolsa para colaboradores e colégio para os filhos.",
 };
 

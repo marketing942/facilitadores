@@ -5,7 +5,7 @@ import BibliotecaExplorer from "./biblioteca-explorer";
 
 // Aba Biblioteca (/biblioteca, grupo Estudo). Dados no banco (painel /admin/biblioteca); capas em public/biblioteca/ ou por endereço.
 export const metadata: Metadata = {
-  title: "Biblioteca | Utilitários CPPEM",
+  title: "Biblioteca | Facilitadores CPPEM",
   description: "Livros de estudo do time, com capa, resumo e para quem cada um é indicado.",
 };
 

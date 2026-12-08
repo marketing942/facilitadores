@@ -5,7 +5,7 @@ import { AdminShell } from "@/components/admin/shell";
 import { requireAdmin } from "@/lib/auth";
 import { SECOES } from "@/lib/admin-schema";
 
-export const metadata: Metadata = { title: "Painel | Utilitários CPPEM" };
+export const metadata: Metadata = { title: "Painel | Facilitadores CPPEM" };
 export const dynamic = "force-dynamic";
 
 // Seções com tela própria (fora de lib/admin-schema.ts)

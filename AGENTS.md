@@ -8,7 +8,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Projeto: Utilitários CPPEM (para IAs e programadores)
+# Projeto: Facilitadores CPPEM (para IAs e programadores)
 
 Leia o [README.md](README.md) antes de mexer: ele tem o mapa de grupos, abas, rotas e arquivos de dados.
 
