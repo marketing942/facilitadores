@@ -6,17 +6,20 @@ import { CopyButton } from "@/components/copy-button";
 import { normalize } from "@/components/explorer-kit";
 import type { PromptItem } from "@/lib/data";
 
-// Galeria: busca + filtro por etiquetas (marcar mais de uma mostra os prompts que têm qualquer uma delas).
+// Galeria: busca + filtro por setor + filtro por etiquetas (marcar mais de uma mostra os prompts que têm qualquer uma delas).
 // Cada cartão mostra o início do prompt; "Ler prompt" abre o texto inteiro e "Copiar" leva o prompt todo.
 export default function GaleriaPrompts({ etiquetas, prompts }: { etiquetas: string[]; prompts: PromptItem[] }) {
   const [busca, setBusca] = useState("");
   const [ativas, setAtivas] = useState<string[]>([]);
+  const [setor, setSetor] = useState("");
   const [abertos, setAbertos] = useState<Set<string>>(new Set());
 
   const termos = normalize(busca).split(/\s+/).filter(Boolean);
+  const setores = [...new Set(prompts.map((p) => p.setor))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const visiveis = prompts.filter((p) => {
+    if (setor && p.setor !== setor) return false;
     if (ativas.length && !ativas.some((e) => p.etiquetas.includes(e))) return false;
-    const texto = normalize(`${p.titulo} ${p.conteudo} ${p.etiquetas.join(" ")}`);
+    const texto = normalize(`${p.titulo} ${p.conteudo} ${p.setor} ${p.etiquetas.join(" ")}`);
     return termos.every((t) => texto.includes(t));
   });
 
@@ -48,16 +51,32 @@ export default function GaleriaPrompts({ etiquetas, prompts }: { etiquetas: stri
         />
       </div>
 
+      {setores.length > 0 && (
+        <div className="mb-3" role="group" aria-label="Filtrar por setor">
+          <p className="ui-label mb-1.5 text-[11px] text-muted">Setor</p>
+          <div className="flex flex-wrap gap-2">
+            {["", ...setores].map((nome) => (
+              <button key={nome} type="button" aria-pressed={setor === nome} onClick={() => setSetor(nome)} className={chip(setor === nome)}>
+                <span className="text-xs">{nome || "Todos"}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {etiquetas.length > 0 && (
-        <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filtrar por etiqueta">
+        <div className="mb-5" role="group" aria-label="Filtrar por etiqueta">
+          <p className="ui-label mb-1.5 text-[11px] text-muted">Etiqueta</p>
+          <div className="flex flex-wrap gap-2">
           <button type="button" aria-pressed={ativas.length === 0} onClick={() => setAtivas([])} className={chip(ativas.length === 0)}>
-            <span className="text-xs">Todos</span>
+            <span className="text-xs">Todas</span>
           </button>
           {etiquetas.map((nome) => (
             <button key={nome} type="button" aria-pressed={ativas.includes(nome)} onClick={() => alternar(nome)} className={chip(ativas.includes(nome))}>
               <span className="text-xs">{nome}</span>
             </button>
           ))}
+          </div>
         </div>
       )}
 
@@ -74,6 +93,7 @@ export default function GaleriaPrompts({ etiquetas, prompts }: { etiquetas: stri
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1 basis-60">
                     <h2 className="font-display text-lg font-bold uppercase tracking-tight text-ink">{p.titulo}</h2>
+                    <p className="ui-label mt-1 text-[11px] text-muted">Setor: <span className="text-ink-soft">{p.setor}</span></p>
                     {p.etiquetas.length > 0 && (
                       <p className="mt-2 flex flex-wrap gap-1.5">
                         {p.etiquetas.map((tag) => (

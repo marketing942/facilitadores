@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 // Seções com tela própria (fora de lib/admin-schema.ts)
 const PROPRIAS = [
-  { slug: "prompts", titulo: "Galeria de Prompts", descricao: "Enviar arquivos .md de prompts e organizar por etiqueta" },
+  { slug: "prompts", titulo: "Galeria de Prompts", descricao: "Enviar arquivos .md de prompts e organizar por setor e etiqueta" },
   { slug: "apresentacoes", titulo: "Apresentações", descricao: "Slides de produtos, por link ou arquivo HTML" },
 ];
 

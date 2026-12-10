@@ -2,6 +2,7 @@
 
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { SETORES } from "@/config/ferramentas";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { TAGS } from "@/lib/tags";
@@ -17,6 +18,11 @@ function voltar(tipo: "ok" | "erro", msg: string): never {
 
 const texto = (fd: FormData, nome: string) => String(fd.get(nome) ?? "").trim();
 const ids = (fd: FormData, nome: string) => fd.getAll(nome).filter((v): v is string => typeof v === "string" && UUID.test(v));
+const setorDe = (fd: FormData) => {
+  const s = texto(fd, "setor");
+  if (!(SETORES as readonly string[]).includes(s)) voltar("erro", "Escolha o setor do prompt.");
+  return s;
+};
 const atualizar = () => revalidateTag(TAGS.prompts, { expire: 0 });
 
 async function proximaPosicao(tabela: "etiquetas" | "prompts") {
@@ -89,6 +95,7 @@ export async function enviarPrompts(fd: FormData) {
   const arquivos = arquivosEnviados(fd);
   if (!arquivos.length) voltar("erro", "Escolha pelo menos um arquivo .md.");
   const etiquetas = ids(fd, "etiquetas");
+  const setor = setorDe(fd);
   const nome = texto(fd, "nome").slice(0, 120);
   if (nome && arquivos.length > 1) voltar("erro", "O campo Nome só vale para um arquivo. Para vários, deixe-o vazio e renomeie cada prompt depois.");
 
@@ -101,7 +108,7 @@ export async function enviarPrompts(fd: FormData) {
 
   let pos = await proximaPosicao("prompts");
   for (const l of lidos) {
-    const [novo] = await query<{ id: string }>("insert into prompts (titulo, conteudo, position) values ($1, $2, $3) returning id", [l.titulo, l.conteudo, pos++]);
+    const [novo] = await query<{ id: string }>("insert into prompts (titulo, conteudo, position, setor) values ($1, $2, $3, $4) returning id", [l.titulo, l.conteudo, pos++, setor]);
     await ligarEtiquetas(novo.id, etiquetas);
   }
   atualizar();
@@ -127,11 +134,13 @@ export async function salvarPrompt(fd: FormData) {
 
   const posicao = texto(fd, "position");
   const pos = posicao !== "" && Number.isFinite(Number(posicao)) ? Math.trunc(Number(posicao)) : await proximaPosicao("prompts");
-  await query("update prompts set titulo = $1, conteudo = $2, ativo = $3, position = $4, updated_at = now() where id = $5", [
+  const setor = setorDe(fd);
+  await query("update prompts set titulo = $1, conteudo = $2, ativo = $3, position = $4, setor = $5, updated_at = now() where id = $6", [
     titulo.slice(0, 120),
     conteudo,
     fd.has("ativo"),
     pos,
+    setor,
     id,
   ]);
   await ligarEtiquetas(id, ids(fd, "etiquetas"));

@@ -4,16 +4,32 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { inputClass } from "@/components/admin/forms";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { SETORES } from "@/config/ferramentas";
 import { criarEtiqueta, enviarPrompts, excluirEtiqueta, excluirPrompt, salvarEtiqueta, salvarPrompt } from "./actions";
 
 export const metadata: Metadata = { title: "Galeria de Prompts | Facilitadores CPPEM" };
 export const dynamic = "force-dynamic";
 
 type Etiqueta = { id: string; nome: string };
-type Prompt = { id: string; titulo: string; conteudo: string; ativo: boolean; position: number; etiquetas: string[] };
+type Prompt = { id: string; titulo: string; conteudo: string; ativo: boolean; position: number; setor: string; etiquetas: string[] };
 
 const botao = "gold-button ui-label inline-flex min-h-11 items-center rounded-md px-5";
 const botaoFantasma = "ghost-button ui-label inline-flex min-h-11 items-center rounded-md px-4";
+
+/** Setor em que o prompt se encaixa melhor (um por prompt). */
+function CampoSetor({ valor }: { valor?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-semibold text-ink">Setor <span className="text-gold-light">*</span></span>
+      <select name="setor" required defaultValue={valor ?? ""} className={inputClass}>
+        <option value="" disabled>Escolha o setor</option>
+        {SETORES.map((s) => (
+          <option key={s} value={s}>{s}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 /** Marcas de etiqueta (várias por prompt). */
 function Marcas({ etiquetas, marcadas }: { etiquetas: Etiqueta[]; marcadas: string[] }) {
@@ -42,6 +58,7 @@ export default async function PromptsAdminPage({ searchParams }: { searchParams:
   const etiquetas = await query<Etiqueta>("select id, nome from etiquetas order by position, nome");
   const prompts = await query<Prompt & { etiqueta_ids: string[] }>(
     `select p.id, p.titulo, p.conteudo, p.ativo, p.position,
+            coalesce((select to_jsonb(x) ->> 'setor' from prompts x where x.id = p.id), 'Comercial') as setor,
             coalesce(array_agg(pe.etiqueta_id::text) filter (where pe.etiqueta_id is not null), '{}') as etiquetas
        from prompts p left join prompt_etiquetas pe on pe.prompt_id = p.id
       group by p.id order by p.position, p.created_at desc`,
@@ -49,7 +66,7 @@ export default async function PromptsAdminPage({ searchParams }: { searchParams:
   const nomeDe = new Map(etiquetas.map((e) => [e.id, e.nome]));
 
   return (
-    <AdminShell titulo="Galeria de Prompts" descricao="Envie arquivos Markdown (.md) e organize os prompts por etiqueta. Aparece em Comercial › Prompts." ok={ok} erro={erro}>
+    <AdminShell titulo="Galeria de Prompts" descricao="Envie arquivos Markdown (.md) e organize os prompts por setor e etiqueta. Aparece em Geral › Prompts." ok={ok} erro={erro}>
       <div className="space-y-8">
         <section aria-labelledby="enviar">
           <h2 id="enviar" className="eyebrow mb-3">Enviar prompts</h2>
@@ -64,6 +81,7 @@ export default async function PromptsAdminPage({ searchParams }: { searchParams:
               <input name="nome" maxLength={120} placeholder="Ex.: Follow-up pós-reunião" className={inputClass} />
               <span className="mt-1 block text-xs text-muted">É o nome que a equipe vê. Vazio: usa o título do arquivo. Com vários arquivos de uma vez, deixe vazio e renomeie depois.</span>
             </label>
+            <CampoSetor />
             <Marcas etiquetas={etiquetas} marcadas={[]} />
             <button type="submit" className={botao}><span className="text-xs">Enviar para a galeria</span></button>
           </form>
@@ -99,7 +117,7 @@ export default async function PromptsAdminPage({ searchParams }: { searchParams:
                   <span className="min-w-0">
                     <span className="block truncate font-display text-base font-bold uppercase tracking-tight text-ink">{p.titulo}</span>
                     <span className="block truncate text-xs text-soft">
-                      {p.etiquetas.map((id) => nomeDe.get(id)).filter(Boolean).join(", ") || "Sem etiqueta"}
+                      {p.setor} · {p.etiquetas.map((id) => nomeDe.get(id)).filter(Boolean).join(", ") || "Sem etiqueta"}
                       {p.ativo ? "" : " · oculto"}
                     </span>
                   </span>
@@ -121,6 +139,7 @@ export default async function PromptsAdminPage({ searchParams }: { searchParams:
                     <input type="file" name="arquivos" accept=".md,.markdown,text/markdown" className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-gold/20 file:px-3 file:py-1.5 file:text-sm file:text-gold-pale`} />
                     <span className="mt-1 block text-xs text-muted">Opcional. Se escolher um arquivo, ele substitui o texto acima ao salvar.</span>
                   </label>
+                  <CampoSetor valor={p.setor} />
                   <Marcas etiquetas={etiquetas} marcadas={p.etiquetas} />
                   <div className="grid gap-3.5 sm:grid-cols-2">
                     <label className="flex min-h-10 items-center gap-2.5 text-sm font-semibold text-ink">

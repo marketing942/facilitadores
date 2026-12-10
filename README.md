@@ -19,8 +19,8 @@ página inicial e os textos do tutorial guiado se montam sozinhos a partir dele.
 | Geral | Dados da empresa | `/empresa` | banco · `/admin/empresa` |
 | Geral | Livro dos Recordes | link externo | `config/tools.tsx` |
 | Geral | Redes sociais | `/redes-sociais` | banco · `/admin/redes` |
+| Geral | Galeria de Prompts | `/prompts` | banco · `/admin/prompts` (envio de .md e etiquetas) |
 | Comercial | Atendimento | `/atendimento` | banco · `/admin/atendimento` |
-| Comercial | Galeria de Prompts | `/prompts` | banco · `/admin/prompts` (envio de .md e etiquetas) |
 | Comercial | Apresentações | `/apresentacoes` | banco · `/admin/apresentacoes` (link ou arquivo HTML de até 25 MB, guardado no banco em partes) |
 | Comercial | Links Guru | `/links` | API da Guru (`lib/guru.ts`, `lib/catalog.ts`) |
 | Comercial | Guru + Stone | `/calculadora` | `components/CalculadoraStone.tsx` |

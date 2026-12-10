@@ -63,7 +63,7 @@ export const GROUPS: Group[] = [
   {
     id: "geral",
     label: "Geral",
-    description: "Wi-Fi, Slack, dados da empresa, redes sociais e o Livro dos Recordes",
+    description: "Wi-Fi, Slack, dados da empresa, redes sociais, prompts e o Livro dos Recordes",
     icon: <Users className={icon} />,
     tools: [
       {
@@ -101,6 +101,13 @@ export const GROUPS: Group[] = [
         title: "Redes sociais",
         description: "Todas as redes de cada BU, prontas para abrir e copiar",
         icon: <Share2 className={icon} />,
+      },
+      {
+        href: "/prompts",
+        label: "Prompts",
+        title: "Galeria de Prompts",
+        description: "Prompts prontos de cada setor, filtrados por setor e etiqueta, com cópia em um clique",
+        icon: <Sparkles className={icon} />,
       },
     ],
   },
@@ -144,13 +151,6 @@ export const GROUPS: Group[] = [
         title: "Calculadora de comissões",
         description: "Comissões de CPPEM, Colégio, Suporte e Unicive, com o relatório pronto para copiar ou imprimir",
         icon: <HandCoins className={icon} />,
-      },
-      {
-        href: "/prompts",
-        label: "Prompts",
-        title: "Galeria de Prompts",
-        description: "Prompts prontos para o dia a dia de vendas, filtrados por etiqueta (follow-up, pipeline, atendimento) e com cópia em um clique",
-        icon: <Sparkles className={icon} />,
       },
       {
         href: "/apresentacoes",
