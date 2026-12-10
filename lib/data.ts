@@ -151,3 +151,21 @@ export const getApresentacoes = cached(
   "apresentacoes",
   TAGS.apresentacoes,
 );
+
+export type LinkSocial = { id: string; marca: string; categoria: string; url: string };
+
+const linksSocial = cached(
+  async () => query<LinkSocial>("select id, marca, categoria, url from links_social where ativo order by position, marca, categoria"),
+  "links-social",
+  TAGS.social,
+);
+
+/** Links de social media. Antes da migração 0006 a tabela não existe: a página abre vazia (o erro não vai para o cache). */
+export async function getLinksSocial(): Promise<LinkSocial[]> {
+  try {
+    return await linksSocial();
+  } catch (err) {
+    if (err instanceof Error && /links_social.* does not exist/.test(err.message)) return [];
+    throw err;
+  }
+}

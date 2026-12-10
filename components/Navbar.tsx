@@ -52,7 +52,7 @@ export default function Navbar() {
               aria-current={onHome ? "page" : undefined}
               className="min-w-0 shrink py-3 font-ui text-xs font-bold uppercase tracking-[0.1em] text-gold-light min-[400px]:text-sm min-[400px]:tracking-[0.14em]"
             >
-              <span className="max-[399px]:hidden">Facilitadores </span>CPPEM
+              <span className="max-[399px]:hidden lg:max-xl:hidden">Facilitadores </span>CPPEM
             </Link>
 
             <div data-tour="menu" className="ml-auto hidden items-center gap-1.5 lg:flex xl:gap-2">
@@ -134,17 +134,18 @@ export default function Navbar() {
         aria-label="Abas"
         className="fixed inset-x-0 bottom-0 z-50 border-t border-line-active bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
       >
-        <ul className="grid grid-cols-5 gap-0.5 px-1 pt-1.5 pb-1.5 min-[390px]:gap-1 min-[390px]:px-2">
+        {/* flex-auto: cada grupo ocupa a largura do próprio nome, para os 6 caberem em 320px */}
+        <ul className="flex px-0.5 pt-1.5 pb-1.5 min-[390px]:gap-1 min-[390px]:px-2">
           {GROUPS.map((group) => {
             const isActive = active?.id === group.id || open === group.id;
             return (
-              <li key={group.id}>
+              <li key={group.id} className="flex-auto">
                 <button
                   type="button"
                   data-tour={`grupo-${group.id}`}
                   aria-expanded={open === group.id}
                   onClick={() => setOpen(open === group.id ? null : group.id)}
-                  className={`flex min-h-[54px] w-full flex-col items-center justify-center gap-0.5 rounded-xl border px-0 transition-colors min-[390px]:px-1 [&_svg]:h-5 [&_svg]:w-5 ${
+                  className={`flex min-h-[54px] w-full min-w-10 flex-col items-center justify-center gap-0.5 rounded-xl border px-0 transition-colors min-[390px]:px-1 [&_svg]:h-5 [&_svg]:w-5 ${
                     isActive ? current : "border-transparent text-gold-light"
                   }`}
                 >

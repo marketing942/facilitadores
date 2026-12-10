@@ -1,6 +1,7 @@
 import { BUS, CHANNELS, KINDS } from "@/config/atendimento";
 import { SETORES } from "@/config/ferramentas";
 import { SOCIAL_KEYS } from "@/config/redes";
+import { CATEGORIAS_SOCIAL, MARCAS_SOCIAL } from "@/config/social-media";
 import { PREDIO_PADRAO, PREDIOS } from "@/config/wifi";
 import { TAGS } from "@/lib/tags";
 
@@ -42,6 +43,18 @@ export type Entity = {
 const ordem: Field = { name: "position", label: "Ordem", type: "number", hint: "Número menor aparece primeiro. Vazio: vai para o fim." };
 
 export const ENTITIES: Record<string, Entity> = {
+  links_social: {
+    key: "links_social", table: "links_social", pk: "id", titulo: "Links de social media", singular: "link", tag: TAGS.social,
+    summary: (r) => `${r.marca} · ${r.categoria}`,
+    sub: (r) => `${r.url}${r.ativo ? "" : " (oculto)"}`,
+    fields: [
+      { name: "marca", label: "Marca", type: "text", required: true, options: MARCAS_SOCIAL, hint: "Escolha da lista ou escreva uma nova." },
+      { name: "categoria", label: "Categoria", type: "text", required: true, options: CATEGORIAS_SOCIAL, hint: "Ex.: Bio - Instagram." },
+      { name: "url", label: "Link", type: "url", required: true },
+      { name: "ativo", label: "Aparece no site", type: "bool" },
+      ordem,
+    ],
+  },
   atendimento: {
     key: "atendimento", table: "atendimento_links", pk: "id", titulo: "Links de atendimento", singular: "link", tag: TAGS.atendimento,
     summary: (r) => `${r.bu} · ${r.kind} ${r.channel}`,
@@ -191,6 +204,7 @@ export type Secao = {
 };
 
 export const SECOES: Secao[] = [
+  { slug: "social-media", titulo: "Social media", descricao: "Links de divulgação por marca (Marketing)", entity: "links_social" },
   { slug: "atendimento", titulo: "Atendimento", descricao: "Links de atendimento e suporte por empresa", entity: "atendimento" },
   {
     slug: "empresa", titulo: "Dados da empresa", descricao: "CNPJ, Pix, endereço e telefones", extra: "telefones",

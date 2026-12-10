@@ -55,8 +55,20 @@ export function FieldInput({ field, value }: { field: Field; value?: unknown }) 
           {field.hint && <p className="mt-1 text-xs text-muted">{field.hint}</p>}
         </fieldset>
       );
-    default:
-      control = <input {...common} type={field.type === "url" ? "url" : "text"} defaultValue={(value as string) ?? ""} />;
+    default: {
+      // texto com "options": sugestões na digitação, mas aceita um valor novo
+      const lista = field.type === "text" && field.options ? `sugestoes-${field.name}` : undefined;
+      control = (
+        <>
+          <input {...common} list={lista} type={field.type === "url" ? "url" : "text"} defaultValue={(value as string) ?? ""} />
+          {lista && (
+            <datalist id={lista}>
+              {field.options?.map((o) => <option key={o} value={o} />)}
+            </datalist>
+          )}
+        </>
+      );
+    }
   }
   const wide = field.type === "textarea" || field.type === "lines" || field.type === "url";
   return (

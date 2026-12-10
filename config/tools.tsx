@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { SlackLogo } from "@/components/slack-logo";
 import {
+  AtSign,
+  Megaphone,
   BookOpen,
   Briefcase,
   CarFront,
@@ -156,6 +158,21 @@ export const GROUPS: Group[] = [
         title: "Apresentações de produtos",
         description: "Slides dos produtos para abrir pelo link ou baixar o arquivo e apresentar",
         icon: <Presentation className={icon} />,
+      },
+    ],
+  },
+  {
+    id: "marketing",
+    label: "Marketing",
+    description: "Links de divulgação para social media, por marca",
+    icon: <Megaphone className={icon} />,
+    tools: [
+      {
+        href: "/social-media",
+        label: "Social media",
+        title: "Links de divulgação",
+        description: "Links de atendimento, bio, comunidade e loja de cada marca, prontos para copiar",
+        icon: <AtSign className={icon} />,
       },
     ],
   },
