@@ -1,10 +1,11 @@
 import QRCode from "qrcode";
+import Link from "next/link";
+import { Lock } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
-import { EquipeForm } from "@/components/equipe-form";
 import { SecretField } from "@/components/secret-field";
 import { wifiQrPayload, type Predio, type WifiInterna, type WifiVisitantes } from "@/config/wifi";
 
-/** Wi-Fi de um prédio: rede de clientes (senha e QR Code à vista) e redes da equipe (só com a senha da equipe). */
+/** Wi-Fi de um prédio: rede de clientes (senha e QR Code à vista) e redes da equipe (só para o administrador). */
 export async function WifiPredio({
   predio,
   clientes,
@@ -61,7 +62,7 @@ export async function WifiPredio({
         <h2 id={`equipe-${predio.slug}`} className="ui-label text-sm text-gold-light">
           Redes da equipe
         </h2>
-        <p className="mt-1 text-sm text-soft">Só para a equipe. Não passe estas senhas para clientes.</p>
+        <p className="mt-1 text-sm text-soft">Acesso restrito ao administrador. Não passe estas senhas para clientes.</p>
         {liberado ? (
           <div className="mt-4 space-y-3">
             {equipe.map((rede) => (
@@ -71,8 +72,11 @@ export async function WifiPredio({
           </div>
         ) : (
           <>
-            <p className="mt-3 text-sm text-ink-soft">Digite a senha da equipe para ver as senhas.</p>
-            <EquipeForm />
+            <p className="mt-3 text-sm text-ink-soft">Para ver as senhas, entre como administrador e volte a esta página.</p>
+            <Link href="/admin/login" prefetch={false} className="ghost-button ui-label mt-3 inline-flex min-h-11 items-center gap-2 rounded-md px-4">
+              <Lock aria-hidden className="h-4 w-4" />
+              <span className="text-xs">Entrar como administrador</span>
+            </Link>
           </>
         )}
       </section>

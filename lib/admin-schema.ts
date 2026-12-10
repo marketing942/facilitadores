@@ -69,7 +69,7 @@ export const ENTITIES: Record<string, Entity> = {
   },
   wifi: {
     key: "wifi", table: "wifi_redes", pk: "id", titulo: "Redes da equipe", singular: "rede da equipe", tag: TAGS.wifi,
-    summary: (r) => r.nome, sub: (r) => `${r.predio ?? PREDIO_PADRAO} · senha só para quem digitou a senha da equipe`,
+    summary: (r) => r.nome, sub: (r) => `${r.predio ?? PREDIO_PADRAO} · senha só aparece para o administrador`,
     fields: [
       { name: "predio", label: "Prédio", type: "select", options: PREDIOS.map((p) => p.nome), required: true },
       { name: "nome", label: "Nome da rede", type: "text", required: true },

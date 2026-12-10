@@ -171,7 +171,7 @@ export async function trocarSenha(fd: FormData) {
   await requireAdmin();
   const back = fd.get("__back");
   const q = fd.get("__qual");
-  const qual = q === "equipe" || q === "site" ? q : "admin";
+  const qual = q === "site" ? q : "admin";
   const nova = String(fd.get("nova") ?? "");
   const confirma = String(fd.get("confirma") ?? "");
   if (nova.length < MIN_PASSWORD) voltar(back, "erro", `A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`);
@@ -181,10 +181,6 @@ export async function trocarSenha(fd: FormData) {
     await changePassword("admin", nova);
     redirect("/admin/login");
   }
-  if (qual === "site") {
-    await changePassword("site", nova);
-    voltar(back, "ok", "Senha do site trocada. Todos os usuários precisarão entrar de novo com a nova senha.");
-  }
-  await changePassword("equipe", nova);
-  voltar(back, "ok", "Senha da equipe trocada. Quem já tinha liberado o Wi-Fi interno precisará digitar a nova.");
+  await changePassword("site", nova);
+  voltar(back, "ok", "Senha do site trocada. Todos os usuários precisarão entrar de novo com a nova senha.");
 }

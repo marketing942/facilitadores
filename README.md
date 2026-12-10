@@ -55,8 +55,8 @@ Transporte, Finanças, Metas, Educação, as calculadoras e a Guru **não** usam
 - **Leitura:** `lib/data.ts`, com cache por tag. Ao salvar no painel a tag é invalidada e o site já mostra o dado novo.
 - **Painel:** `app/admin/`. Os formulários saem de `lib/admin-schema.ts`; para um campo novo, crie a coluna numa migração
   e acrescente o campo ali. As ações estão em `app/admin/actions.ts`.
-- **Senhas:** duas, guardadas só como hash scrypt na tabela `settings`: a do **painel** e a da **equipe** (libera as senhas do
-  Wi-Fi interno em `/wifi`). As duas se trocam em `/admin/seguranca`. Sessões em cookie httpOnly, com bloqueio após 5 erros em 15 min.
+- **Senhas:** duas, guardadas só como hash scrypt na tabela `settings`: a do **site** (entrada de todo usuário, 24 horas) e a do
+  **painel** (que também libera as senhas do Wi-Fi da equipe em `/wifi`). As duas se trocam em `/admin/seguranca`. Sessões em cookie httpOnly, com bloqueio após 5 erros em 15 min.
 - **Capas e fotos:** não há upload. Use um caminho em `public/` ou o endereço completo da imagem.
 
 ## Pastas

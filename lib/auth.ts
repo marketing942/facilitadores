@@ -5,15 +5,15 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSetting, query, setSetting } from "@/lib/db";
 
-// Senhas e sessões. Três senhas: a do SITE (entrada de todo usuário, vale 24 horas), a do PAINEL (/admin)
-// e a da EQUIPE (libera as senhas do Wi-Fi interno).
+// Senhas e sessões. Duas senhas: a do SITE (entrada de todo usuário, vale 24 horas) e a do PAINEL (/admin),
+// que também libera as senhas do Wi-Fi da equipe.
 // Guardamos só o hash scrypt das senhas e o hash SHA-256 do token de sessão. O token fica num cookie httpOnly.
-export type Kind = "admin" | "equipe" | "site";
+export type Kind = "admin" | "site";
 
 export const SITE_COOKIE = "cppem_site";
-const COOKIE: Record<Kind, string> = { admin: "cppem_admin", equipe: "cppem_equipe", site: SITE_COOKIE };
-const SETTING: Record<Kind, string> = { admin: "admin_password", equipe: "equipe_password", site: "site_password" };
-const TTL_SECONDS: Record<Kind, number> = { admin: 7 * 86400, equipe: 30 * 86400, site: 24 * 3600 };
+const COOKIE: Record<Kind, string> = { admin: "cppem_admin", site: SITE_COOKIE };
+const SETTING: Record<Kind, string> = { admin: "admin_password", site: "site_password" };
+const TTL_SECONDS: Record<Kind, number> = { admin: 7 * 86400, site: 24 * 3600 };
 const MAX_FAILS = 5;
 const WINDOW_MIN = 15;
 

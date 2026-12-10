@@ -16,7 +16,7 @@ function Campo({ name, label, autoComplete }: { name: string; label: string; aut
   );
 }
 
-// Troca das duas senhas: a do painel (exige a atual) e a da equipe (libera o Wi-Fi interno no site).
+// Troca das duas senhas: a do site (entrada de todo usuário) e a do painel (exige a atual).
 export default async function SegurancaPage({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   await requireAdmin();
   const { ok, erro } = await searchParams;
@@ -45,18 +45,6 @@ export default async function SegurancaPage({ searchParams }: { searchParams: Pr
           <Campo name="confirma" label="Repita a nova senha" autoComplete="new-password" />
           <button type="submit" className="gold-button ui-label inline-flex min-h-11 items-center rounded-md px-5">
             <span className="text-xs">Trocar senha do painel</span>
-          </button>
-        </form>
-
-        <form action={trocarSenha} className="space-y-3.5 rounded-xl border border-line bg-surface p-4 sm:p-5">
-          <input type="hidden" name="__back" value="/admin/seguranca" />
-          <input type="hidden" name="__qual" value="equipe" />
-          <h2 className="font-display text-lg font-bold uppercase tracking-tight text-ink">Senha da equipe</h2>
-          <p className="text-sm text-soft">É a senha que a equipe digita em Geral › Wi-Fi para ver as senhas das redes internas. Quem já liberou terá de digitar a nova.</p>
-          <Campo name="nova" label="Nova senha da equipe" autoComplete="new-password" />
-          <Campo name="confirma" label="Repita a nova senha" autoComplete="new-password" />
-          <button type="submit" className="gold-button ui-label inline-flex min-h-11 items-center rounded-md px-5">
-            <span className="text-xs">Trocar senha da equipe</span>
           </button>
         </form>
       </div>

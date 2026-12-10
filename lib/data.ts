@@ -43,7 +43,7 @@ export const getWifiVisitantes = cached(
   TAGS.wifi,
 );
 
-/** SEM cache: as senhas da equipe só são lidas depois de conferir a senha da equipe (lib/auth.ts). */
+/** SEM cache: as senhas da equipe só são lidas depois de conferir a sessão do administrador (lib/auth.ts). */
 export async function getWifiInternas(): Promise<WifiInterna[]> {
   // "select *": funciona antes e depois da migração 0005; rede sem prédio é do PREDIO_PADRAO.
   const rows = await query<WifiInterna>("select * from wifi_redes order by position, nome");
