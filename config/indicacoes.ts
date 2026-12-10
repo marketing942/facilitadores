@@ -8,6 +8,8 @@ export type Passo = { titulo: string; texto: string };
 export type Programa = {
   slug: "colegio" | "concursos" | "unicive";
   nome: string;
+  /** Nome na aba, no celular */
+  curto: string;
   resumo: string;
   link: string;
   niveis: Nivel[];
@@ -28,6 +30,7 @@ export const PROGRAMAS: Programa[] = [
   {
     slug: "colegio",
     nome: "Colégio CPPEM",
+    curto: "Colégio",
     resumo: "Indicações para matrícula no Colégio.",
     link: "https://links.cppem.com.br/colegio-indique",
     niveis: [
@@ -80,6 +83,7 @@ https://links.cppem.com.br/colegio-indique`,
   {
     slug: "concursos",
     nome: "CPPEM Concursos",
+    curto: "Concursos",
     resumo: "Indicações para produtos elegíveis do preparatório.",
     link: "https://links.cppem.com.br/cppem-indique",
     niveis: [
@@ -116,6 +120,7 @@ https://links.cppem.com.br/cppem-indique`,
   {
     slug: "unicive",
     nome: "UNICIVE",
+    curto: "UNICIVE",
     resumo: "Indicações para matrícula em cursos elegíveis.",
     link: "https://links.cppem.com.br/unicv-indique",
     niveis: [

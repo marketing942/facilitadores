@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Ellipsis } from "lucide-react";
 import { GROUPS, groupOf, linkProps } from "@/config/tools";
 import { AiLinks } from "@/components/ai-links";
 import { TourButton } from "@/components/tour";
+
+// No celular (abaixo de 640px) seis botões ficam espremidos: estes grupos vão juntos para o botão "Mais".
+const NO_MAIS = ["servicos", "ferramentas"];
 
 // Menu do sistema: topo com os grupos (a partir de 1024px), barra de baixo no celular/tablet e atalhos de IA.
 // Os grupos e abas vêm de config/tools.tsx; os data-tour marcam os alvos do tutorial (components/tour.tsx).
@@ -21,6 +24,14 @@ export default function Navbar() {
   const active = groupOf(pathname);
   const onHome = pathname === "/";
   const toolActive = (href: string) => pathname.startsWith(href);
+
+  const abertos = GROUPS.filter((g) => (open === "mais" ? NO_MAIS.includes(g.id) : g.id === open));
+  const maisAtivo = open === "mais" || (active !== null && NO_MAIS.includes(active.id));
+  const botaoBarra = (ativo: boolean) =>
+    `flex min-h-[54px] w-full min-w-10 flex-col items-center justify-center gap-0.5 rounded-xl border px-0 transition-colors [&_svg]:h-5 [&_svg]:w-5 ${
+      ativo ? current : "border-transparent text-gold-light"
+    }`;
+  const rotuloBarra = "max-w-full text-[11px] font-semibold leading-tight tracking-tight min-[390px]:tracking-normal";
 
   // Fecha ao tocar fora e com Esc.
   useEffect(() => {
@@ -50,9 +61,9 @@ export default function Navbar() {
             <Link
               href="/"
               aria-current={onHome ? "page" : undefined}
-              className="min-w-0 shrink py-3 font-ui text-xs font-bold uppercase tracking-[0.1em] text-gold-light min-[400px]:text-sm min-[400px]:tracking-[0.14em]"
+              className="min-w-0 shrink whitespace-nowrap py-3 font-ui text-xs font-bold uppercase tracking-[0.1em] text-gold-light min-[400px]:text-sm min-[400px]:tracking-[0.14em]"
             >
-              <span className="max-[399px]:hidden lg:max-xl:hidden">Facilitadores </span>CPPEM
+              <span className="max-[479px]:hidden lg:max-xl:hidden">Facilitadores </span>CPPEM
             </Link>
 
             <div data-tour="menu" className="ml-auto hidden items-center gap-1.5 lg:flex xl:gap-2">
@@ -109,24 +120,31 @@ export default function Navbar() {
       {/* Celular e tablet: barra fixa embaixo com os grupos. Tocar num grupo abre a lista dele acima da barra. */}
       {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" aria-hidden />}
       {open && (
-        <ul className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 overflow-hidden rounded-2xl border border-line-active bg-surface shadow-[0_18px_45px_rgba(0,0,0,.6)] lg:hidden">
-          {GROUPS.find((group) => group.id === open)?.tools.map((tool) => (
-            <li key={tool.href} className="border-t border-line first:border-t-0">
-              <Link
-                href={tool.href}
-                              {...linkProps(tool)}
-                aria-current={toolActive(tool.href) ? "page" : undefined}
-                className={`flex min-h-[52px] items-center gap-3 px-4 py-2 ${
-                  toolActive(tool.href) ? "bg-gold/10 text-gold-pale" : "text-ink"
-                }`}
-              >
-                <span className="text-gold-light [&_svg]:h-5 [&_svg]:w-5">{tool.icon}</span>
-                <span className="font-ui text-base font-bold uppercase tracking-wider">{tool.label}</span>
-                {tool.externo && <ArrowUpRight aria-label="abre em nova aba" className="ml-auto h-4 w-4 text-muted" />}
-              </Link>
-            </li>
+        <div className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 max-h-[calc(100dvh-150px-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-line-active bg-surface shadow-[0_18px_45px_rgba(0,0,0,.6)] lg:hidden">
+          {abertos.map((group) => (
+            <div key={group.id} className="border-t border-line first:border-t-0">
+              {abertos.length > 1 && <p className="ui-label px-4 pb-1 pt-3 text-[11px] text-muted">{group.label}</p>}
+              <ul>
+                {group.tools.map((tool) => (
+                  <li key={tool.href} className="border-t border-line first:border-t-0">
+                    <Link
+                      href={tool.href}
+                      {...linkProps(tool)}
+                      aria-current={toolActive(tool.href) ? "page" : undefined}
+                      className={`flex min-h-[52px] items-center gap-3 px-4 py-2 ${
+                        toolActive(tool.href) ? "bg-gold/10 text-gold-pale" : "text-ink"
+                      }`}
+                    >
+                      <span className="text-gold-light [&_svg]:h-5 [&_svg]:w-5">{tool.icon}</span>
+                      <span className="font-ui text-base font-bold uppercase tracking-wider">{tool.label}</span>
+                      {tool.externo && <ArrowUpRight aria-label="abre em nova aba" className="ml-auto h-4 w-4 text-muted" />}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
 
       <nav
@@ -134,27 +152,36 @@ export default function Navbar() {
         aria-label="Abas"
         className="fixed inset-x-0 bottom-0 z-50 border-t border-line-active bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
       >
-        {/* flex-auto: cada grupo ocupa a largura do próprio nome, para os 6 caberem em 320px */}
-        <ul className="flex px-0.5 pt-1.5 pb-1.5 min-[390px]:gap-1 min-[390px]:px-2">
+        <ul className="flex gap-0.5 px-1 pb-1.5 pt-1.5 min-[390px]:gap-1 min-[390px]:px-2">
           {GROUPS.map((group) => {
             const isActive = active?.id === group.id || open === group.id;
             return (
-              <li key={group.id} className="flex-auto">
+              <li key={group.id} className={`flex-1 ${NO_MAIS.includes(group.id) ? "max-sm:hidden" : ""}`}>
                 <button
                   type="button"
                   data-tour={`grupo-${group.id}`}
                   aria-expanded={open === group.id}
                   onClick={() => setOpen(open === group.id ? null : group.id)}
-                  className={`flex min-h-[54px] w-full min-w-10 flex-col items-center justify-center gap-0.5 rounded-xl border px-0 transition-colors min-[390px]:px-1 [&_svg]:h-5 [&_svg]:w-5 ${
-                    isActive ? current : "border-transparent text-gold-light"
-                  }`}
+                  className={botaoBarra(isActive)}
                 >
                   {group.icon}
-                  <span className="max-w-full text-[9.5px] font-semibold leading-tight tracking-tight min-[390px]:text-[11px] min-[390px]:tracking-normal">{group.label}</span>
+                  <span className={rotuloBarra}>{group.label}</span>
                 </button>
               </li>
             );
           })}
+          <li className="flex-1 sm:hidden">
+            <button
+              type="button"
+              data-tour={NO_MAIS.map((id) => `grupo-${id}`).join(" ")}
+              aria-expanded={open === "mais"}
+              onClick={() => setOpen(open === "mais" ? null : "mais")}
+              className={botaoBarra(maisAtivo)}
+            >
+              <Ellipsis aria-hidden />
+              <span className={rotuloBarra}>Mais</span>
+            </button>
+          </li>
         </ul>
       </nav>
     </div>

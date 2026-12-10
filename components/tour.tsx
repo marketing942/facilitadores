@@ -40,7 +40,7 @@ const PASSOS: Passo[] = [
 
 /** Primeiro elemento visível com aquele data-tour (o menu existe no topo e na barra de baixo). */
 function achar(alvo: string): HTMLElement | null {
-  const els = document.querySelectorAll<HTMLElement>(`[data-tour="${alvo}"]`);
+  const els = document.querySelectorAll<HTMLElement>(`[data-tour~="${alvo}"]`);
   for (const el of els) {
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0) return el;
@@ -85,7 +85,12 @@ export function Tour() {
 
   const iniciar = useCallback(() => {
     // só os passos cujo alvo existe nesta tela (ex.: os cartões só existem na página inicial)
-    setPassos(PASSOS.filter((p) => !p.alvo || achar(p.alvo)));
+    setPassos(
+      PASSOS.filter((p) => !p.alvo || achar(p.alvo)).map((p) =>
+        // no celular alguns grupos dividem o botão "Mais" (o data-tour dele lista vários alvos)
+        p.alvo && achar(p.alvo)?.dataset.tour?.includes(" ") ? { ...p, texto: `${p.texto} No celular, este grupo fica em "Mais".` } : p,
+      ),
+    );
     setI(0);
   }, []);
 

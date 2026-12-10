@@ -42,12 +42,12 @@ function Bloco({ programa: p, mensagem }: { programa: Programa; mensagem: string
           <h2 className="mt-1 font-display text-2xl font-bold uppercase tracking-tight text-ink">{p.nome}</h2>
           <p className="text-sm text-soft">{p.resumo}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a href={`#mensagem-${p.slug}`} className="ghost-button ui-label inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-4 text-xs sm:flex-none">
+        <div className="flex flex-col gap-2 min-[420px]:flex-row">
+          <a href={`#mensagem-${p.slug}`} className="ghost-button ui-label inline-flex min-h-11 items-center justify-center min-[420px]:flex-1 gap-2 rounded-md px-4 text-xs sm:flex-none">
             <MessageCircle aria-hidden className="h-4 w-4" />
             <span className="text-xs">Mensagem pronta</span>
           </a>
-          <a href={p.link} target="_blank" rel="noopener noreferrer" className="gold-button ui-label inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-4 text-xs sm:flex-none">
+          <a href={p.link} target="_blank" rel="noopener noreferrer" className="gold-button ui-label inline-flex min-h-11 items-center justify-center min-[420px]:flex-1 gap-2 rounded-md px-4 text-xs sm:flex-none">
             <span className="text-xs">Acessar programa</span>
             <ArrowUpRight aria-label="abre em nova aba" className="h-4 w-4" />
           </a>
@@ -161,7 +161,7 @@ export default async function IndicacoesPage() {
         eyebrow="Comercial e Marketing · Grupo CPPEM"
         title={<>Central <span className="text-gold-light">de indicações</span></>}
       />
-      <Abas abas={PROGRAMAS.map((p) => ({ slug: p.slug, nome: p.nome, conteudo: <Bloco programa={p} mensagem={mensagens[p.slug]} /> }))} />
+      <Abas abas={PROGRAMAS.map((p) => ({ slug: p.slug, nome: p.nome, curto: p.curto, conteudo: <Bloco programa={p} mensagem={mensagens[p.slug]} /> }))} />
       <p className="mt-6 text-center text-xs text-muted">Guia de consulta da equipe · Consulta interna · Programas de indicação</p>
     </main>
   );

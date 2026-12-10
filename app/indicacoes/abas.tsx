@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 
 /** Alterna entre as unidades. Os painéis chegam prontos do servidor; aqui só se mostra um por vez. */
-export function Abas({ abas }: { abas: { slug: string; nome: string; conteudo: ReactNode }[] }) {
+export function Abas({ abas }: { abas: { slug: string; nome: string; curto: string; conteudo: ReactNode }[] }) {
   const [ativo, setAtivo] = useState(abas[0].slug);
 
   // setas, Home e End trocam de aba pelo teclado
@@ -30,11 +30,13 @@ export function Abas({ abas }: { abas: { slug: string; nome: string; conteudo: R
             tabIndex={ativo === a.slug ? 0 : -1}
             onClick={() => setAtivo(a.slug)}
             onKeyDown={(e) => tecla(e, i)}
-            className={`ui-label min-h-11 rounded-lg px-1.5 py-2 text-center text-[11px] leading-tight transition-colors sm:text-xs ${
+            className={`ui-label min-h-11 rounded-lg px-1 py-2 text-center text-[11px] leading-tight transition-colors sm:text-xs ${
               ativo === a.slug ? "bg-gold text-canvas" : "text-ink-soft hover:text-ink"
             }`}
           >
-            {a.nome}
+            {/* no celular o nome curto: o completo aparece logo abaixo, no título */}
+            <span className="sm:hidden">{a.curto}</span>
+            <span className="max-sm:hidden">{a.nome}</span>
           </button>
         ))}
       </div>
