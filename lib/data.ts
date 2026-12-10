@@ -7,7 +7,7 @@ import { EMPRESA_VAZIA, type Empresa, type Telefone } from "@/config/empresa";
 import type { Ferramenta, Tag } from "@/config/ferramentas";
 import type { BuRedes, SocialKey } from "@/config/redes";
 import type { Trilha } from "@/config/trilhas";
-import { PREDIOS, type Predio, type WifiInterna, type WifiVisitantes } from "@/config/wifi";
+import { PREDIO_PADRAO, PREDIOS, type Predio, type WifiInterna, type WifiVisitantes } from "@/config/wifi";
 import { getSetting, query } from "@/lib/db";
 import { TAGS } from "@/lib/tags";
 
@@ -45,9 +45,9 @@ export const getWifiVisitantes = cached(
 
 /** SEM cache: as senhas da equipe só são lidas depois de conferir a senha da equipe (lib/auth.ts). */
 export async function getWifiInternas(): Promise<WifiInterna[]> {
-  // "select *": funciona antes e depois da migração 0005; rede sem prédio é do Getúlio Vargas.
+  // "select *": funciona antes e depois da migração 0005; rede sem prédio é do PREDIO_PADRAO.
   const rows = await query<WifiInterna>("select * from wifi_redes order by position, nome");
-  return rows.map((r) => ({ ...r, predio: r.predio ?? PREDIOS[0].nome }));
+  return rows.map((r) => ({ ...r, predio: r.predio ?? PREDIO_PADRAO }));
 }
 
 export const getRedes = cached(async (): Promise<BuRedes[]> => {

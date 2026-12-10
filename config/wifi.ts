@@ -3,9 +3,12 @@
 
 /** Prédios da aba Wi-Fi. `setting` é a chave da rede de clientes daquele prédio na tabela settings. */
 export const PREDIOS = [
-  { nome: "Getúlio Vargas", slug: "getulio-vargas", setting: "wifi_visitantes" },
   { nome: "Luiz Gonzaga", slug: "luiz-gonzaga", setting: "wifi_visitantes_lg" },
+  { nome: "Getúlio Vargas", slug: "getulio-vargas", setting: "wifi_visitantes" },
 ] as const;
+
+/** Rede da equipe sem prédio (cadastrada antes da divisão) é do Getúlio Vargas. */
+export const PREDIO_PADRAO = "Getúlio Vargas";
 
 export type Predio = (typeof PREDIOS)[number];
 
