@@ -1,8 +1,16 @@
-// Redes Wi-Fi: os nomes e senhas ficam no banco (settings 'wifi_visitantes' e tabela wifi_redes) e são
-// editados em /admin/wifi. Este arquivo só monta o texto do QR Code.
+// Redes Wi-Fi, separadas por prédio. Nomes e senhas ficam no banco (settings e tabela wifi_redes) e são
+// editados em /admin/wifi. Aqui só ficam os prédios e o texto do QR Code.
+
+/** Prédios da aba Wi-Fi. `setting` é a chave da rede de clientes daquele prédio na tabela settings. */
+export const PREDIOS = [
+  { nome: "Getúlio Vargas", slug: "getulio-vargas", setting: "wifi_visitantes" },
+  { nome: "Luiz Gonzaga", slug: "luiz-gonzaga", setting: "wifi_visitantes_lg" },
+] as const;
+
+export type Predio = (typeof PREDIOS)[number];
 
 export type WifiVisitantes = { nome: string; senha: string };
-export type WifiInterna = { id: string; nome: string; senha: string };
+export type WifiInterna = { id: string; nome: string; senha: string; predio: string };
 
 /** Texto do QR Code padrão de Wi-Fi (Android e iPhone conectam direto ao escanear). */
 export function wifiQrPayload(nome: string, senha: string) {

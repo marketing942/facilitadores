@@ -68,7 +68,7 @@ export const GROUPS: Group[] = [
         href: "/wifi",
         label: "Wi-Fi",
         title: "Wi-Fi",
-        description: "Rede e QR Code para visitantes e senhas das redes internas",
+        description: "Wi-Fi dos dois prédios: rede para clientes e redes da equipe",
         icon: <Wifi className={icon} />,
       },
       {

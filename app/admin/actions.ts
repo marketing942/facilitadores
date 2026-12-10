@@ -141,11 +141,15 @@ export async function deleteRow(fd: FormData) {
 export async function saveSetting(fd: FormData) {
   await requireAdmin();
   const back = fd.get("__back");
-  const secao = SECOES.find((s) => s.setting?.key === fd.get("__key"));
-  if (!secao?.setting) voltar(back, "erro", "Configuração desconhecida.");
-  const parsed = parseFields(secao.setting.fields, fd, "settings");
+  const chave = fd.get("__key");
+  const achado = SECOES.flatMap((s) => [s.setting, ...(s.maisSettings ?? [])].map((setting) => ({ secao: s, setting }))).find(
+    (x) => x.setting?.key === chave,
+  );
+  if (!achado?.setting) voltar(back, "erro", "Configuração desconhecida.");
+  const { secao, setting } = achado;
+  const parsed = parseFields(setting.fields, fd, "settings");
   if ("erro" in parsed) voltar(back, "erro", parsed.erro);
-  await setSetting(secao.setting.key, parsed.values);
+  await setSetting(setting.key, parsed.values);
   const wifi = secao.slug === "wifi";
   refresh(wifi ? TAGS.wifi : TAGS.empresa);
   revalidatePath(wifi ? "/wifi" : "/empresa");

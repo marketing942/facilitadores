@@ -7,7 +7,7 @@ import { EMPRESA_VAZIA, type Empresa, type Telefone } from "@/config/empresa";
 import type { Ferramenta, Tag } from "@/config/ferramentas";
 import type { BuRedes, SocialKey } from "@/config/redes";
 import type { Trilha } from "@/config/trilhas";
-import type { WifiInterna, WifiVisitantes } from "@/config/wifi";
+import { PREDIOS, type Predio, type WifiInterna, type WifiVisitantes } from "@/config/wifi";
 import { getSetting, query } from "@/lib/db";
 import { TAGS } from "@/lib/tags";
 
@@ -31,15 +31,23 @@ export const getEmpresa = cached(async (): Promise<{ empresa: Empresa; telefones
   return { empresa, telefones };
 }, "empresa", TAGS.empresa);
 
+/** Rede de clientes de cada prédio. */
 export const getWifiVisitantes = cached(
-  async (): Promise<WifiVisitantes> => (await getSetting<WifiVisitantes>("wifi_visitantes")) ?? { nome: "", senha: "" },
-  "wifi-visitantes",
+  async (): Promise<Record<Predio["slug"], WifiVisitantes>> => {
+    const pares = await Promise.all(
+      PREDIOS.map(async (p) => [p.slug, (await getSetting<WifiVisitantes>(p.setting)) ?? { nome: "", senha: "" }] as const),
+    );
+    return Object.fromEntries(pares) as Record<Predio["slug"], WifiVisitantes>;
+  },
+  "wifi-predios",
   TAGS.wifi,
 );
 
-/** SEM cache: as senhas internas só são lidas depois de conferir a senha da equipe (lib/auth.ts). */
+/** SEM cache: as senhas da equipe só são lidas depois de conferir a senha da equipe (lib/auth.ts). */
 export async function getWifiInternas(): Promise<WifiInterna[]> {
-  return query<WifiInterna>("select id, nome, senha from wifi_redes order by position, nome");
+  // "select *": funciona antes e depois da migração 0005; rede sem prédio é do Getúlio Vargas.
+  const rows = await query<WifiInterna>("select * from wifi_redes order by position, nome");
+  return rows.map((r) => ({ ...r, predio: r.predio ?? PREDIOS[0].nome }));
 }
 
 export const getRedes = cached(async (): Promise<BuRedes[]> => {

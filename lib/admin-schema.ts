@@ -1,6 +1,7 @@
 import { BUS, CHANNELS, KINDS } from "@/config/atendimento";
 import { SETORES } from "@/config/ferramentas";
 import { SOCIAL_KEYS } from "@/config/redes";
+import { PREDIOS } from "@/config/wifi";
 import { TAGS } from "@/lib/tags";
 
 // O que cada tabela tem de editável no painel /admin. Os formulários e as ações (app/admin/actions.ts)
@@ -67,9 +68,10 @@ export const ENTITIES: Record<string, Entity> = {
     ],
   },
   wifi: {
-    key: "wifi", table: "wifi_redes", pk: "id", titulo: "Redes internas", singular: "rede interna", tag: TAGS.wifi,
-    summary: (r) => r.nome, sub: () => "Senha só aparece para quem digitou a senha da equipe",
+    key: "wifi", table: "wifi_redes", pk: "id", titulo: "Redes da equipe", singular: "rede da equipe", tag: TAGS.wifi,
+    summary: (r) => r.nome, sub: (r) => `${r.predio ?? PREDIOS[0].nome} · senha só para quem digitou a senha da equipe`,
     fields: [
+      { name: "predio", label: "Prédio", type: "select", options: PREDIOS.map((p) => p.nome), required: true },
       { name: "nome", label: "Nome da rede", type: "text", required: true },
       { name: "senha", label: "Senha", type: "text", required: true },
       ordem,
@@ -165,12 +167,25 @@ for (const [key, interna] of [["cursos_g4", false], ["cursos_interna", true]] as
   };
 }
 
+export type Setting = { key: string; titulo: string; fields: Field[] };
+
+const redeDeClientes = (p: (typeof PREDIOS)[number]): Setting => ({
+  key: p.setting,
+  titulo: `Rede de clientes · ${p.nome} (pública, vai no QR Code)`,
+  fields: [
+    { name: "nome", label: "Nome da rede", type: "text", required: true },
+    { name: "senha", label: "Senha", type: "text", required: true },
+  ],
+});
+
 export type Secao = {
   slug: string;
   titulo: string;
   descricao: string;
   entity?: string;
-  setting?: { key: string; titulo: string; fields: Field[] };
+  setting?: Setting;
+  /** Outros formulários de configuração, depois do principal */
+  maisSettings?: Setting[];
   /** Seção extra (lista) abaixo do formulário */
   extra?: string;
 };
@@ -194,14 +209,9 @@ export const SECOES: Secao[] = [
     },
   },
   {
-    slug: "wifi", titulo: "Wi-Fi", descricao: "Rede de visitantes (com QR Code) e redes internas", extra: "wifi",
-    setting: {
-      key: "wifi_visitantes", titulo: "Rede de visitantes (pública, vai no QR Code)",
-      fields: [
-        { name: "nome", label: "Nome da rede", type: "text", required: true },
-        { name: "senha", label: "Senha", type: "text", required: true },
-      ],
-    },
+    slug: "wifi", titulo: "Wi-Fi", descricao: "Redes de clientes (com QR Code) e da equipe, por prédio", extra: "wifi",
+    setting: redeDeClientes(PREDIOS[0]),
+    maisSettings: [redeDeClientes(PREDIOS[1])],
   },
   { slug: "redes", titulo: "Redes sociais", descricao: "Redes de cada empresa", entity: "redes_bus" },
   { slug: "ferramentas", titulo: "Sistemas e links", descricao: "Sistemas e links internos por setor", entity: "ferramentas" },

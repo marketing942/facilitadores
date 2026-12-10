@@ -65,24 +65,28 @@ export default async function SecaoPage({
   if (!secao) notFound();
   const { ok, erro } = await searchParams;
   const back = `/admin/${secao.slug}`;
-  const valor = secao.setting ? await getSetting<Row>(secao.setting.key) : null;
+  const configs = await Promise.all(
+    [secao.setting, ...(secao.maisSettings ?? [])]
+      .filter((s) => s !== undefined)
+      .map(async (setting) => ({ ...setting, valor: await getSetting<Row>(setting.key) })),
+  );
 
   return (
     <AdminShell titulo={secao.titulo} descricao={secao.descricao} ok={ok} erro={erro}>
       <div className="space-y-8">
-        {secao.setting && (
-          <section aria-labelledby="config">
-            <h2 id="config" className="eyebrow mb-3">{secao.setting.titulo}</h2>
+        {configs.map((c) => (
+          <section key={c.key} aria-labelledby={`config-${c.key}`}>
+            <h2 id={`config-${c.key}`} className="eyebrow mb-3">{c.titulo}</h2>
             <form action={saveSetting} className="space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
-              <input type="hidden" name="__key" value={secao.setting.key} />
+              <input type="hidden" name="__key" value={c.key} />
               <input type="hidden" name="__back" value={back} />
-              <Fields fields={secao.setting.fields} row={valor ?? {}} />
+              <Fields fields={c.fields} row={c.valor ?? {}} />
               <button type="submit" className="gold-button ui-label inline-flex min-h-11 items-center rounded-md px-5">
                 <span className="text-xs">Salvar alterações</span>
               </button>
             </form>
           </section>
-        )}
+        ))}
 
         {secao.entity && <Lista entity={ENTITIES[secao.entity]} back={back} />}
 
