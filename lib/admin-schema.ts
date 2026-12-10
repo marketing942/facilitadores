@@ -1,5 +1,6 @@
 import { BUS, CHANNELS, KINDS } from "@/config/atendimento";
 import { SETORES } from "@/config/ferramentas";
+import { CHAVE_MENSAGENS, PROGRAMAS } from "@/config/indicacoes";
 import { SOCIAL_KEYS } from "@/config/redes";
 import { CATEGORIAS_SOCIAL, MARCAS_SOCIAL } from "@/config/social-media";
 import { PREDIO_PADRAO, PREDIOS } from "@/config/wifi";
@@ -17,6 +18,10 @@ export type Field = {
   options?: readonly string[];
   hint?: string;
   placeholder?: string;
+  /** Altura da caixa de texto */
+  rows?: number;
+  /** Valor mostrado enquanto nada foi salvo (configurações) */
+  padrao?: string;
 };
 
 export type Entity = {
@@ -204,6 +209,16 @@ export type Secao = {
 };
 
 export const SECOES: Secao[] = [
+  {
+    slug: "indicacoes", titulo: "Plano de Indicação", descricao: "Mensagem pronta de cada programa (o resto da página fica no código)",
+    setting: {
+      key: CHAVE_MENSAGENS, titulo: "Mensagens prontas para WhatsApp",
+      fields: PROGRAMAS.map((p) => ({
+        name: p.slug, label: p.nome, type: "textarea" as const, required: true, rows: 10, padrao: p.mensagem,
+        hint: "No WhatsApp, *palavra* fica em negrito e _palavra_ em itálico.",
+      })),
+    },
+  },
   { slug: "social-media", titulo: "Social media", descricao: "Links de divulgação por marca (Marketing)", entity: "links_social" },
   { slug: "atendimento", titulo: "Atendimento", descricao: "Links de atendimento e suporte por empresa", entity: "atendimento" },
   {

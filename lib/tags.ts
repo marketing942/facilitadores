@@ -10,4 +10,5 @@ export const TAGS = {
   prompts: "d-prompts",
   apresentacoes: "d-apresentacoes",
   social: "d-social",
+  indicacoes: "d-indicacoes",
 } as const;

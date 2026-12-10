@@ -13,7 +13,7 @@ export function FieldInput({ field, value }: { field: Field; value?: unknown }) 
   let control: React.ReactNode;
   switch (field.type) {
     case "textarea":
-      control = <textarea {...common} rows={3} defaultValue={(value as string) ?? ""} />;
+      control = <textarea {...common} rows={field.rows ?? 3} defaultValue={(value as string) ?? field.padrao ?? ""} />;
       break;
     case "lines":
       control = <textarea {...common} rows={4} defaultValue={((value as string[]) ?? []).join("\n")} />;

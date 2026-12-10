@@ -150,9 +150,10 @@ export async function saveSetting(fd: FormData) {
   const parsed = parseFields(setting.fields, fd, "settings");
   if ("erro" in parsed) voltar(back, "erro", parsed.erro);
   await setSetting(setting.key, parsed.values);
-  const wifi = secao.slug === "wifi";
-  refresh(wifi ? TAGS.wifi : TAGS.empresa);
-  revalidatePath(wifi ? "/wifi" : "/empresa");
+  // o endereço da seção é o mesmo da página do site
+  const tag = { wifi: TAGS.wifi, empresa: TAGS.empresa, indicacoes: TAGS.indicacoes }[secao.slug];
+  if (tag) refresh(tag);
+  revalidatePath(`/${secao.slug}`);
   voltar(back, "ok", "Alterações salvas.");
 }
 

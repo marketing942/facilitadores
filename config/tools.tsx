@@ -22,6 +22,7 @@ import {
   Route,
   School,
   Share2,
+  UserPlus,
   Sparkles,
   Store,
   Trophy,
@@ -35,6 +36,7 @@ import {
 // O Facilitadores, sistema da equipe. Cada ferramenta pertence a um GRUPO; o menu do topo (desktop),
 // a barra de baixo (celular) e a página inicial se montam sozinhos a partir desta lista. Para criar
 // uma aba nova: acrescente a ferramenta no grupo certo (ou crie um grupo, se for um assunto novo).
+// Uma aba que serve a dois grupos é declarada uma vez e repetida nas duas listas (ver INDICACOES).
 
 export type Tool = {
   href: string;
@@ -58,6 +60,14 @@ export type Group = {
 };
 
 const icon = "h-6 w-6";
+
+const INDICACOES: Tool = {
+  href: "/indicacoes",
+  label: "Plano de Indicação",
+  title: "Plano de Indicação",
+  description: "Premiações, regras e mensagem pronta dos programas de indicação de cada BU",
+  icon: <UserPlus className={icon} />,
+};
 
 export const GROUPS: Group[] = [
   {
@@ -114,7 +124,7 @@ export const GROUPS: Group[] = [
   {
     id: "comercial",
     label: "Comercial",
-    description: "Atendimento, links de pagamento e calculadoras de venda",
+    description: "Atendimento, indicações, links de pagamento e calculadoras de venda",
     icon: <Briefcase className={icon} />,
     tools: [
       {
@@ -159,12 +169,13 @@ export const GROUPS: Group[] = [
         description: "Slides dos produtos para abrir pelo link ou baixar o arquivo e apresentar",
         icon: <Presentation className={icon} />,
       },
+      INDICACOES,
     ],
   },
   {
     id: "marketing",
     label: "Marketing",
-    description: "Links de divulgação para social media, por marca",
+    description: "Links de divulgação por marca e plano de indicação",
     icon: <Megaphone className={icon} />,
     tools: [
       {
@@ -174,6 +185,7 @@ export const GROUPS: Group[] = [
         description: "Links de atendimento, bio, comunidade e loja de cada marca, prontos para copiar",
         icon: <AtSign className={icon} />,
       },
+      INDICACOES,
     ],
   },
   {

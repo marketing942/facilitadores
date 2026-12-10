@@ -8,6 +8,7 @@ import type { Ferramenta, Tag } from "@/config/ferramentas";
 import type { BuRedes, SocialKey } from "@/config/redes";
 import type { Trilha } from "@/config/trilhas";
 import { PREDIO_PADRAO, PREDIOS, type Predio, type WifiInterna, type WifiVisitantes } from "@/config/wifi";
+import { CHAVE_MENSAGENS, PROGRAMAS, type Programa } from "@/config/indicacoes";
 import { getSetting, query } from "@/lib/db";
 import { TAGS } from "@/lib/tags";
 
@@ -30,6 +31,16 @@ export const getEmpresa = cached(async (): Promise<{ empresa: Empresa; telefones
   const telefones = await query<Telefone>("select id, nome, exibicao, digitos, whatsapp from telefones order by position, nome");
   return { empresa, telefones };
 }, "empresa", TAGS.empresa);
+
+/** Mensagem pronta de cada programa de indicação: a salva no painel ou, sem ela, a de config/indicacoes.ts. */
+export const getMensagensIndicacao = cached(
+  async (): Promise<Record<Programa["slug"], string>> => {
+    const salvas = (await getSetting<Partial<Record<Programa["slug"], string>>>(CHAVE_MENSAGENS)) ?? {};
+    return Object.fromEntries(PROGRAMAS.map((p) => [p.slug, (salvas[p.slug] || p.mensagem).replace(/\r\n/g, "\n")])) as Record<Programa["slug"], string>;
+  },
+  "indicacoes",
+  TAGS.indicacoes,
+);
 
 /** Rede de clientes de cada prédio. */
 export const getWifiVisitantes = cached(
