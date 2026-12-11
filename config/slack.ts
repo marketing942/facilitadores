@@ -10,3 +10,12 @@ export const SLACK_APP = {
   android: "https://play.google.com/store/apps/details?id=com.Slack",
   computador: "https://slack.com/downloads",
 };
+
+// Vídeo do tutorial de notificações no celular. Fica em public/slack/; o site exige a senha para abri-lo
+// (o proxy.ts só libera imagens, PDF e similares). Para trocar o vídeo, substitua o arquivo mantendo o nome.
+export const TUTORIAL_NOTIFICACOES = {
+  src: "/slack/tutorial-notificacoes.mp4",
+  /** Proporção do vídeo (gravação de tela do celular, em pé): reserva o espaço antes de carregar */
+  largura: 1080,
+  altura: 2400,
+};

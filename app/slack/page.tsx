@@ -4,9 +4,9 @@ import { Download, ExternalLink } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { PageHeader } from "@/components/page-header";
 import { SlackLogo } from "@/components/slack-logo";
-import { SLACK } from "@/config/slack";
+import { SLACK, TUTORIAL_NOTIFICACOES as TUTORIAL } from "@/config/slack";
 
-// Aba Slack (/slack, grupo Geral): acesso ao workspace e convite (link + QR Code). Links em config/slack.ts.
+// Aba Slack (/slack, grupo Geral): acesso ao workspace, convite (link + QR Code) e vídeo de notificações. Links em config/slack.ts.
 export const metadata: Metadata = {
   title: "Slack | Facilitadores CPPEM",
   description: "Acesso ao workspace da CPPEM no Slack e convite para novos membros.",
@@ -80,6 +80,32 @@ export default async function SlackPage() {
               dangerouslySetInnerHTML={{ __html: qr }}
             />
             <figcaption className="mt-2 text-center text-xs text-soft">Aponte a câmera do celular para entrar</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="notificacoes" className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-6">
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div>
+            <h2 id="notificacoes" className="ui-label text-sm text-gold-light">Notificações no celular</h2>
+            <p className="mt-2 text-sm text-ink-soft">
+              Vídeo curto, de menos de 1 minuto, mostrando como deixar as notificações do Slack no celular do jeito certo.
+              Cada pessoa escolhe como quer ser avisada.
+            </p>
+          </div>
+
+          <figure className="mx-auto w-full max-w-[260px] sm:mx-0">
+            {/* #t=0.1 faz o iPhone mostrar um quadro do vídeo antes de tocar */}
+            <video
+              src={`${TUTORIAL.src}#t=0.1`}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label="Tutorial: como configurar as notificações do Slack no celular"
+              style={{ aspectRatio: `${TUTORIAL.largura} / ${TUTORIAL.altura}` }}
+              className="w-full rounded-xl border border-line bg-black object-contain"
+            />
+            <figcaption className="mt-2 text-center text-xs text-soft">Toque para assistir</figcaption>
           </figure>
         </div>
       </section>
