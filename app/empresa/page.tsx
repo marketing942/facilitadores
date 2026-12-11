@@ -57,7 +57,7 @@ function Predio({ nome, endereco }: { nome: string; endereco: Endereco }) {
 export const dynamic = "force-dynamic";
 
 export default async function EmpresaPage() {
-  const { empresa: EMPRESA, universitario, telefones: TELEFONES } = await getEmpresa();
+  const { empresa: EMPRESA, luizGonzaga, telefones: TELEFONES } = await getEmpresa();
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-4 pt-8 sm:px-6 sm:pb-12">
       <PageHeader
@@ -78,7 +78,7 @@ export default async function EmpresaPage() {
       <h2 className="eyebrow mb-3 mt-8">Endereços</h2>
       <div className="space-y-3">
         <Predio nome="Getúlio Vargas" endereco={EMPRESA} />
-        {universitario?.logradouro && <Predio nome="Universitário" endereco={universitario} />}
+        {luizGonzaga?.logradouro && <Predio nome="Luiz Gonzaga" endereco={luizGonzaga} />}
       </div>
 
       <h2 className="eyebrow mb-3 mt-8">Telefones</h2>

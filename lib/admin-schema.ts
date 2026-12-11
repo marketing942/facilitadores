@@ -1,5 +1,5 @@
 import { BUS, CHANNELS, KINDS } from "@/config/atendimento";
-import { CHAVE_UNIVERSITARIO } from "@/config/empresa";
+import { CHAVE_LUIZ_GONZAGA } from "@/config/empresa";
 import { SETORES } from "@/config/ferramentas";
 import { CHAVE_MENSAGENS, PROGRAMAS } from "@/config/indicacoes";
 import { SOCIAL_KEYS } from "@/config/redes";
@@ -245,7 +245,7 @@ export const SECOES: Secao[] = [
         ...camposEndereco,
       ],
     },
-    maisSettings: [{ key: CHAVE_UNIVERSITARIO, titulo: "Endereço do prédio Universitário", fields: camposEndereco }],
+    maisSettings: [{ key: CHAVE_LUIZ_GONZAGA, titulo: "Endereço do prédio Luiz Gonzaga", fields: camposEndereco }],
   },
   {
     slug: "wifi", titulo: "Wi-Fi", descricao: "Redes de clientes (com QR Code) e da equipe, por prédio", extra: "wifi",

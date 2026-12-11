@@ -3,7 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Bu, Channel, Kind, ServiceLink } from "@/config/atendimento";
 import type { Livro } from "@/config/biblioteca";
-import { EMPRESA_VAZIA, type Empresa, type Telefone, CHAVE_UNIVERSITARIO, type Endereco } from "@/config/empresa";
+import { EMPRESA_VAZIA, type Empresa, type Telefone, CHAVE_LUIZ_GONZAGA, type Endereco } from "@/config/empresa";
 import type { Ferramenta, Tag } from "@/config/ferramentas";
 import type { BuRedes, SocialKey } from "@/config/redes";
 import type { Trilha } from "@/config/trilhas";
@@ -26,17 +26,17 @@ export const getAtendimento = cached(async (): Promise<ServiceLink[]> => {
   return rows.map((r) => ({ ...r, title: `${r.kind} ${r.channel}` }));
 }, "atendimento", TAGS.atendimento);
 
-const empresaEmCache = cached(async (): Promise<{ empresa: Empresa; universitario: Endereco | null; telefones: Telefone[] }> => {
+const empresaEmCache = cached(async (): Promise<{ empresa: Empresa; luizGonzaga: Endereco | null; telefones: Telefone[] }> => {
   const empresa = { ...EMPRESA_VAZIA, ...((await getSetting<Empresa>("empresa")) ?? {}) };
   const telefones = await query<Telefone>("select id, nome, exibicao, digitos, whatsapp from telefones order by position, nome");
-  const universitario = await getSetting<Endereco>(CHAVE_UNIVERSITARIO);
-  return { empresa, universitario, telefones };
-}, "empresa-v2", TAGS.empresa);
+  const luizGonzaga = await getSetting<Endereco>(CHAVE_LUIZ_GONZAGA);
+  return { empresa, luizGonzaga, telefones };
+}, "empresa-v3", TAGS.empresa);
 
 export async function getEmpresa() {
   const dados = await empresaEmCache();
   // endereço ainda não cadastrado: confere direto no banco, para aparecer assim que for incluído por SQL
-  return dados.universitario ? dados : { ...dados, universitario: await getSetting<Endereco>(CHAVE_UNIVERSITARIO) };
+  return dados.luizGonzaga ? dados : { ...dados, luizGonzaga: await getSetting<Endereco>(CHAVE_LUIZ_GONZAGA) };
 }
 
 /** Mensagem pronta de cada programa de indicação: a salva no painel ou, sem ela, a de config/indicacoes.ts. */
@@ -57,7 +57,7 @@ export const getWifiVisitantes = cached(
     );
     return Object.fromEntries(pares) as Record<Predio["slug"], WifiVisitantes>;
   },
-  "wifi-predios-v2",
+  "wifi-predios-v3",
   TAGS.wifi,
 );
 

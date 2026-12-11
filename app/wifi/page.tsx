@@ -10,7 +10,7 @@ import { getWifiInternas, getWifiVisitantes } from "@/lib/data";
 // Dados no banco (painel /admin/wifi). As senhas da equipe só saem do banco com a sessão do painel aberta.
 export const metadata: Metadata = {
   title: "Wi-Fi | Facilitadores CPPEM",
-  description: "Wi-Fi dos prédios Getúlio Vargas e Universitário: rede para clientes e redes da equipe.",
+  description: "Wi-Fi dos prédios Getúlio Vargas e Luiz Gonzaga: rede para clientes e redes da equipe.",
 };
 
 export const dynamic = "force-dynamic";

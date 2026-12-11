@@ -17,8 +17,11 @@ export type Empresa = {
 
 export type Endereco = Pick<Empresa, "cep" | "logradouro" | "bairro" | "cidade" | "uf" | "mapa">;
 
-/** Chave da tabela settings com o endereço do prédio Universitário (o do Getúlio Vargas fica em "empresa"). */
-export const CHAVE_UNIVERSITARIO = "endereco_universitario";
+/**
+ * Chave da tabela settings com o endereço do prédio Luiz Gonzaga (o do Getúlio Vargas fica em "empresa").
+ * O prédio fica no bairro Universitário; a chave guarda esse nome desde a migração 0008.
+ */
+export const CHAVE_LUIZ_GONZAGA = "endereco_universitario";
 
 export const EMPRESA_VAZIA: Empresa = { cnpj: "", pix_cnpj: "", pix_banco: "", cep: "", logradouro: "", bairro: "", cidade: "", uf: "" };
 
