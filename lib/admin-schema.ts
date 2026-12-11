@@ -49,7 +49,7 @@ const ordem: Field = { name: "position", label: "Ordem", type: "number", hint: "
 
 export const ENTITIES: Record<string, Entity> = {
   links_social: {
-    key: "links_social", table: "links_social", pk: "id", titulo: "Links de social media", singular: "link", tag: TAGS.social,
+    key: "links_social", table: "links_social", pk: "id", titulo: "Links para social media", singular: "link", tag: TAGS.social,
     summary: (r) => `${r.marca} · ${r.categoria}`,
     sub: (r) => `${r.url}${r.ativo ? "" : " (oculto)"}`,
     fields: [
@@ -219,7 +219,7 @@ export const SECOES: Secao[] = [
       })),
     },
   },
-  { slug: "social-media", titulo: "Social media", descricao: "Links de divulgação por marca (Marketing)", entity: "links_social" },
+  { slug: "social-media", titulo: "Links para social media", descricao: "Links de divulgação por marca (Marketing)", entity: "links_social" },
   { slug: "atendimento", titulo: "Atendimento", descricao: "Links de atendimento e suporte por empresa", entity: "atendimento" },
   {
     slug: "empresa", titulo: "Dados da empresa", descricao: "CNPJ, Pix, endereço e telefones", extra: "telefones",

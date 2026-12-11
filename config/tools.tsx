@@ -175,13 +175,13 @@ export const GROUPS: Group[] = [
   {
     id: "marketing",
     label: "Marketing",
-    description: "Links de divulgação por marca e plano de indicação",
+    description: "Links para social media por marca e plano de indicação",
     icon: <Megaphone className={icon} />,
     tools: [
       {
         href: "/social-media",
-        label: "Social media",
-        title: "Links de divulgação",
+        label: "Links para social media",
+        title: "Links para social media",
         description: "Links de atendimento, bio, comunidade e loja de cada marca, prontos para copiar",
         icon: <AtSign className={icon} />,
       },
