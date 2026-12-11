@@ -1,9 +1,10 @@
 import { BUS, CHANNELS, KINDS } from "@/config/atendimento";
+import { CHAVE_UNIVERSITARIO } from "@/config/empresa";
 import { SETORES } from "@/config/ferramentas";
 import { CHAVE_MENSAGENS, PROGRAMAS } from "@/config/indicacoes";
 import { SOCIAL_KEYS } from "@/config/redes";
 import { CATEGORIAS_SOCIAL, MARCAS_SOCIAL } from "@/config/social-media";
-import { PREDIO_PADRAO, PREDIOS } from "@/config/wifi";
+import { predioAtual, PREDIOS } from "@/config/wifi";
 import { TAGS } from "@/lib/tags";
 
 // O que cada tabela tem de editável no painel /admin. Os formulários e as ações (app/admin/actions.ts)
@@ -43,7 +44,18 @@ export type Entity = {
   slugFrom?: string;
   tag: string;
   child?: string;
+  /** Acerta um registro antigo antes de mostrá-lo no painel */
+  ajustar?: (row: Record<string, any>) => Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 };
+
+const camposEndereco: Field[] = [
+  { name: "cep", label: "CEP", type: "text" },
+  { name: "logradouro", label: "Logradouro", type: "text" },
+  { name: "bairro", label: "Bairro", type: "text" },
+  { name: "cidade", label: "Cidade", type: "text" },
+  { name: "uf", label: "UF", type: "text" },
+  { name: "mapa", label: "Link do Google Maps", type: "url", hint: "Opcional. Vazio: o mapa busca pelo endereço." },
+];
 
 const ordem: Field = { name: "position", label: "Ordem", type: "number", hint: "Número menor aparece primeiro. Vazio: vai para o fim." };
 
@@ -87,7 +99,8 @@ export const ENTITIES: Record<string, Entity> = {
   },
   wifi: {
     key: "wifi", table: "wifi_redes", pk: "id", titulo: "Redes da equipe", singular: "rede da equipe", tag: TAGS.wifi,
-    summary: (r) => r.nome, sub: (r) => `${r.predio ?? PREDIO_PADRAO} · senha só aparece para o administrador`,
+    ajustar: (r) => ({ ...r, predio: predioAtual(r.predio) }),
+    summary: (r) => r.nome, sub: (r) => `${r.predio} · senha só aparece para o administrador`,
     fields: [
       { name: "predio", label: "Prédio", type: "select", options: PREDIOS.map((p) => p.nome), required: true },
       { name: "nome", label: "Nome da rede", type: "text", required: true },
@@ -224,18 +237,15 @@ export const SECOES: Secao[] = [
   {
     slug: "empresa", titulo: "Dados da empresa", descricao: "CNPJ, Pix, endereço e telefones", extra: "telefones",
     setting: {
-      key: "empresa", titulo: "Dados principais",
+      key: "empresa", titulo: "Dados principais e endereço do prédio Getúlio Vargas",
       fields: [
         { name: "cnpj", label: "CNPJ", type: "text", required: true },
         { name: "pix_cnpj", label: "Chave Pix (só números)", type: "text", required: true },
         { name: "pix_banco", label: "Banco da chave Pix", type: "text", placeholder: "Banco BTG Pactual" },
-        { name: "cep", label: "CEP", type: "text" },
-        { name: "logradouro", label: "Logradouro", type: "text" },
-        { name: "bairro", label: "Bairro", type: "text" },
-        { name: "cidade", label: "Cidade", type: "text" },
-        { name: "uf", label: "UF", type: "text" },
+        ...camposEndereco,
       ],
     },
+    maisSettings: [{ key: CHAVE_UNIVERSITARIO, titulo: "Endereço do prédio Universitário", fields: camposEndereco }],
   },
   {
     slug: "wifi", titulo: "Wi-Fi", descricao: "Redes de clientes (com QR Code) e da equipe, por prédio", extra: "wifi",

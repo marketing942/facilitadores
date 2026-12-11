@@ -3,11 +3,11 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Bu, Channel, Kind, ServiceLink } from "@/config/atendimento";
 import type { Livro } from "@/config/biblioteca";
-import { EMPRESA_VAZIA, type Empresa, type Telefone } from "@/config/empresa";
+import { EMPRESA_VAZIA, type Empresa, type Telefone, CHAVE_UNIVERSITARIO, type Endereco } from "@/config/empresa";
 import type { Ferramenta, Tag } from "@/config/ferramentas";
 import type { BuRedes, SocialKey } from "@/config/redes";
 import type { Trilha } from "@/config/trilhas";
-import { PREDIO_PADRAO, PREDIOS, type Predio, type WifiInterna, type WifiVisitantes } from "@/config/wifi";
+import { predioAtual, PREDIOS, type Predio, type WifiInterna, type WifiVisitantes } from "@/config/wifi";
 import { CHAVE_MENSAGENS, PROGRAMAS, type Programa } from "@/config/indicacoes";
 import { getSetting, query } from "@/lib/db";
 import { TAGS } from "@/lib/tags";
@@ -26,11 +26,18 @@ export const getAtendimento = cached(async (): Promise<ServiceLink[]> => {
   return rows.map((r) => ({ ...r, title: `${r.kind} ${r.channel}` }));
 }, "atendimento", TAGS.atendimento);
 
-export const getEmpresa = cached(async (): Promise<{ empresa: Empresa; telefones: Telefone[] }> => {
+const empresaEmCache = cached(async (): Promise<{ empresa: Empresa; universitario: Endereco | null; telefones: Telefone[] }> => {
   const empresa = { ...EMPRESA_VAZIA, ...((await getSetting<Empresa>("empresa")) ?? {}) };
   const telefones = await query<Telefone>("select id, nome, exibicao, digitos, whatsapp from telefones order by position, nome");
-  return { empresa, telefones };
-}, "empresa", TAGS.empresa);
+  const universitario = await getSetting<Endereco>(CHAVE_UNIVERSITARIO);
+  return { empresa, universitario, telefones };
+}, "empresa-v2", TAGS.empresa);
+
+export async function getEmpresa() {
+  const dados = await empresaEmCache();
+  // endereço ainda não cadastrado: confere direto no banco, para aparecer assim que for incluído por SQL
+  return dados.universitario ? dados : { ...dados, universitario: await getSetting<Endereco>(CHAVE_UNIVERSITARIO) };
+}
 
 /** Mensagem pronta de cada programa de indicação: a salva no painel ou, sem ela, a de config/indicacoes.ts. */
 export const getMensagensIndicacao = cached(
@@ -50,7 +57,7 @@ export const getWifiVisitantes = cached(
     );
     return Object.fromEntries(pares) as Record<Predio["slug"], WifiVisitantes>;
   },
-  "wifi-predios",
+  "wifi-predios-v2",
   TAGS.wifi,
 );
 
@@ -58,7 +65,7 @@ export const getWifiVisitantes = cached(
 export async function getWifiInternas(): Promise<WifiInterna[]> {
   // "select *": funciona antes e depois da migração 0005; rede sem prédio é do PREDIO_PADRAO.
   const rows = await query<WifiInterna>("select * from wifi_redes order by position, nome");
-  return rows.map((r) => ({ ...r, predio: r.predio ?? PREDIO_PADRAO }));
+  return rows.map((r) => ({ ...r, predio: predioAtual(r.predio) }));
 }
 
 export const getRedes = cached(async (): Promise<BuRedes[]> => {

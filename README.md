@@ -14,7 +14,7 @@ página inicial e os textos do tutorial guiado se montam sozinhos a partir dele.
 
 | Grupo | Aba | Rota | Dados |
 | --- | --- | --- | --- |
-| Geral | Wi-Fi | `/wifi` | banco · `/admin/wifi` (dividida por prédio: Luiz Gonzaga e Getúlio Vargas) |
+| Geral | Wi-Fi | `/wifi` | banco · `/admin/wifi` (dividida por prédio: Universitário e Getúlio Vargas) |
 | Geral | Slack | `/slack` | `config/slack.ts` (QR Code gerado do link de convite; `/slack/app` leva à loja certa do aparelho) |
 | Geral | Dados da empresa | `/empresa` | banco · `/admin/empresa` |
 | Geral | Livro dos Recordes | link externo | `config/tools.tsx` |

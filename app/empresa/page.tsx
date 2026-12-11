@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { PageHeader } from "@/components/page-header";
-import { enderecoCompleto, mapsUrl } from "@/config/empresa";
+import { enderecoCompleto, mapsUrl, type Endereco } from "@/config/empresa";
 import { getEmpresa } from "@/lib/data";
 
-// Aba Dados da empresa (/empresa, grupo Geral): CNPJ, Pix, endereço e telefones. Dados no banco (painel /admin/empresa).
+// Aba Dados da empresa (/empresa, grupo Geral): CNPJ, Pix, endereços e telefones. Dados no banco (painel /admin/empresa).
 export const metadata: Metadata = {
   title: "Dados da empresa | Facilitadores CPPEM",
-  description: "CNPJ, chave Pix e endereço da CPPEM, prontos para copiar.",
+  description: "CNPJ, chave Pix e endereços da CPPEM, prontos para copiar.",
 };
 
 function Item({
@@ -34,12 +34,30 @@ function Item({
   );
 }
 
+/** Endereço de um prédio: copiar o texto inteiro, só o CEP (quando há) e abrir no mapa. */
+function Predio({ nome, endereco }: { nome: string; endereco: Endereco }) {
+  const completo = enderecoCompleto(endereco);
+  return (
+    <Item label={`Prédio ${nome}`} value={completo}>
+      <CopyButton value={completo} label="Copiar endereço" />
+      {endereco.cep && <CopyButton value={endereco.cep} label="Copiar CEP" variant="ghost" />}
+      <a
+        href={mapsUrl(endereco)}
+        target="_blank"
+        rel="noopener"
+        className="ghost-button ui-label inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-xs"
+      >
+        <ExternalLink className="h-4 w-4" />
+        <span className="text-xs">Abrir no mapa</span>
+      </a>
+    </Item>
+  );
+}
+
 export const dynamic = "force-dynamic";
 
 export default async function EmpresaPage() {
-  const { empresa: EMPRESA, telefones: TELEFONES } = await getEmpresa();
-  const ENDERECO_COMPLETO = enderecoCompleto(EMPRESA);
-  const MAPS_URL = mapsUrl(EMPRESA);
+  const { empresa: EMPRESA, universitario, telefones: TELEFONES } = await getEmpresa();
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-4 pt-8 sm:px-6 sm:pb-12">
       <PageHeader
@@ -55,21 +73,12 @@ export default async function EmpresaPage() {
         <Item label={`Chave Pix (CNPJ)${EMPRESA.pix_banco ? ` - ${EMPRESA.pix_banco}` : ""}`} value={EMPRESA.cnpj} note="Copia só os números, como o app do banco pede.">
           <CopyButton value={EMPRESA.pix_cnpj} label="Copiar chave Pix" />
         </Item>
-        <Item label="CEP" value={EMPRESA.cep}>
-          <CopyButton value={EMPRESA.cep} label="Copiar CEP" />
-        </Item>
-        <Item label="Endereço completo" value={ENDERECO_COMPLETO}>
-          <CopyButton value={ENDERECO_COMPLETO} label="Copiar endereço" />
-          <a
-            href={MAPS_URL}
-            target="_blank"
-            rel="noopener"
-            className="ghost-button ui-label inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-xs"
-          >
-            <ExternalLink className="h-4 w-4" />
-            <span className="text-xs">Abrir no mapa</span>
-          </a>
-        </Item>
+      </div>
+
+      <h2 className="eyebrow mb-3 mt-8">Endereços</h2>
+      <div className="space-y-3">
+        <Predio nome="Getúlio Vargas" endereco={EMPRESA} />
+        {universitario?.logradouro && <Predio nome="Universitário" endereco={universitario} />}
       </div>
 
       <h2 className="eyebrow mb-3 mt-8">Telefones</h2>

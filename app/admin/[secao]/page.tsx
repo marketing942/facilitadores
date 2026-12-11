@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ secao: st
 async function loadRows(e: Entity): Promise<Row[]> {
   const fixed = Object.entries(e.fixed ?? {});
   const where = fixed.length ? ` where ${fixed.map(([c], i) => `${c} = $${i + 1}`).join(" and ")}` : "";
-  return query(`select * from ${e.table}${where} order by position, ${e.pk}`, fixed.map(([, v]) => v));
+  const rows = await query<Row>(`select * from ${e.table}${where} order by position, ${e.pk}`, fixed.map(([, v]) => v));
+  return e.ajustar ? rows.map(e.ajustar) : rows;
 }
 
 /** Lista de itens de uma tabela, com o bloco "Adicionar". Se a tabela tem filhos, cada item mostra os dele. */

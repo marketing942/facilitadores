@@ -3,9 +3,12 @@
 
 /** Prédios da aba Wi-Fi. `setting` é a chave da rede de clientes daquele prédio na tabela settings. */
 export const PREDIOS = [
-  { nome: "Luiz Gonzaga", slug: "luiz-gonzaga", setting: "wifi_visitantes_lg" },
+  { nome: "Universitário", slug: "universitario", setting: "wifi_visitantes_lg" },
   { nome: "Getúlio Vargas", slug: "getulio-vargas", setting: "wifi_visitantes" },
 ] as const;
+
+/** Nome que um prédio já teve no banco (antes da migração 0008). */
+export const predioAtual = (nome?: string | null) => (nome === "Luiz Gonzaga" ? "Universitário" : (nome ?? PREDIO_PADRAO));
 
 /** Rede da equipe sem prédio (cadastrada antes da divisão) é do Getúlio Vargas. */
 export const PREDIO_PADRAO = "Getúlio Vargas";
@@ -17,6 +20,6 @@ export type WifiInterna = { id: string; nome: string; senha: string; predio: str
 
 /** Texto do QR Code padrão de Wi-Fi (Android e iPhone conectam direto ao escanear). */
 export function wifiQrPayload(nome: string, senha: string) {
-  const esc = (v: string) => v.replace(/([\;,:"])/g, "\\$1");
+  const esc = (v: string) => v.replace(/([\\;,:"])/g, "\\$1");
   return `WIFI:T:WPA;S:${esc(nome)};P:${esc(senha)};;`;
 }

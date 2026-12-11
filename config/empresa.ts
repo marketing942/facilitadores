@@ -11,14 +11,22 @@ export type Empresa = {
   bairro: string;
   cidade: string;
   uf: string;
+  /** Link do Google Maps; vazio: busca pelo endereço. */
+  mapa?: string;
 };
+
+export type Endereco = Pick<Empresa, "cep" | "logradouro" | "bairro" | "cidade" | "uf" | "mapa">;
+
+/** Chave da tabela settings com o endereço do prédio Universitário (o do Getúlio Vargas fica em "empresa"). */
+export const CHAVE_UNIVERSITARIO = "endereco_universitario";
 
 export const EMPRESA_VAZIA: Empresa = { cnpj: "", pix_cnpj: "", pix_banco: "", cep: "", logradouro: "", bairro: "", cidade: "", uf: "" };
 
 /** Telefones. `whatsapp` = número com DDI, para o link wa.me (só nos números de atendimento). */
 export type Telefone = { id: string; nome: string; exibicao: string; digitos: string; whatsapp: string | null };
 
-export const enderecoCompleto = (e: Empresa) => `${e.logradouro}, ${e.bairro}, ${e.cidade} - ${e.uf}, CEP ${e.cep}`;
+export const enderecoCompleto = (e: Endereco) =>
+  `${e.logradouro}, ${e.bairro}, ${e.cidade} - ${e.uf}${e.cep ? `, CEP ${e.cep}` : ""}`;
 
-export const mapsUrl = (e: Empresa) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoCompleto(e))}`;
+export const mapsUrl = (e: Endereco) =>
+  e.mapa || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoCompleto(e))}`;

@@ -94,7 +94,7 @@ export const GROUPS: Group[] = [
         href: "/empresa",
         label: "Dados da empresa",
         title: "Dados da empresa",
-        description: "CNPJ, chave Pix, endereço e telefones, prontos para copiar",
+        description: "CNPJ, chave Pix, endereços e telefones, prontos para copiar",
         icon: <Building2 className={icon} />,
       },
       {
